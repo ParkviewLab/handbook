@@ -19,7 +19,7 @@ From the released handbook (`$PARKVIEWLAB_HANDBOOK`, else `<org root>/handbook/h
 2. Start from the scaffold; delete the patterns the document does not need.
 3. Rework layout, keep wording. Sentence for sentence the HTML must say what the Markdown says; if a line must change for visual rhythm, the meaning stays bit-precise. Every section of the Markdown appears in the HTML.
 4. Add an inline SVG only where a relationship or process reads better seen than listed. Build it from the brand tokens. Ask of every visual choice whether it clarifies or decorates; cut what decorates.
-5. One self-contained file: inline style, inline SVG, the embedded Michroma from the scaffold, no JavaScript, no animation, no external resource of any kind. Three brand colours carry identity; accents are sparse.
+5. One self-contained file: inline style, inline SVG, the embedded Michroma from the scaffold, no external resource of any kind. Interactivity and animation only where they add genuine clarity, any script inline; say in the report where either was used and what it clarifies. Three brand colours carry identity; accents are sparse.
 6. Responsive: the single-column collapse at the scaffold's breakpoint.
 7. The SPDX header comment at the top, and the visible copyright footer in the page footer, consistent with the Markdown's.
 
