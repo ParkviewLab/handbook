@@ -29,14 +29,19 @@ For high-impact documents (the northstar, key onboarding or values docs) where c
 
 - **One self-contained file.** Inline `<style>`, inline `<svg>`. No external CSS, no JS framework, no build step.
 - **No network.** Michroma is embedded as base64 `woff2` (the scaffold already does this). Use the logo-only mark inlined + an inline Michroma wordmark. The horizontal/stacked logo SVGs `@import` Google Fonts and must not be used in standalone HTML (see [`brand.md`](brand.md)).
+- **Interactivity and animation only where they add genuine clarity.** Both are allowed so long as the file remains self-contained: a script is inline, and nothing is loaded from elsewhere. The test of clarity is the one in the next item (ruled on 2026-11-28, replacing "no JavaScript, no animation").
 - **Brand, used with restraint.** Three brand colours carry identity; the Bauhaus accents are sparse seasoning. For every visual choice ask: does this *clarify* or *decorate*? If it decorates, cut it.
+- **Without a brand, the default.** A project that has no brand of its own uses three colours at most, chosen once and used consistently, with a palette comment block at the top of `<style>` that documents them. It uses the document's true fonts, embedded as `data:` URIs in `@font-face` where the licence permits (the SIL OFL, for instance), with an attribution comment in the CSS; system font stacks are the fallback, not a substitute where the real face matters, and no font is ever fetched from the network. A project with a brand follows its brand in place of this default: for ParkviewLab, [`brand.md`](brand.md).
+- **Broadly supported CSS.** No engine-specific properties.
+- **The project's own principles.** Where the project has design principles of its own (a northstar with axioms, for example), the HTML obeys them.
 - **Responsive.** Collapse to a single column on narrow screens (the scaffold's `@media (max-width:680px)`).
-- **Faithful.** MD is canonical. If they drift, MD wins and the HTML is re-authored.
+- **Faithful.** MD is canonical. If they drift, MD wins and the HTML is re-authored. When the substance changes, edit the MD first and then carry the change into the HTML, in the same commit where possible; never the reverse.
 
 ## Verify before shipping
 
-- Open it in a browser with no network: fonts, logo, and layout all render.
+- Open it in a browser with no network: fonts, logo, and layout all render. Test mentally for Chrome, Safari and Firefox.
 - Grep the file: no `http://`/`https://` fetches (the SVG XML namespace `http://www.w3.org/2000/svg` is fine; it's an identifier, not a request) and no `fonts.googleapis`.
+- List each inline `<script>` and each animation with what it does, and confirm each adds genuine clarity.
 - Resize to a narrow viewport: it collapses cleanly.
 - Read it against the Markdown: wording faithful, and it is *more* legible than the linear source, not just prettier.
 

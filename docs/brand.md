@@ -9,7 +9,7 @@ This is the single source of truth for the ParkviewLab visual brand. It is extra
 
 The brand exists so that ParkviewLab documents (especially designed HTML, see [`md-to-html.md`](md-to-html.md)) share one coherent look without a build step, a CSS framework, or a network call.
 
-> **Relationship to the global "dual-track HTML" discipline.** The generic discipline (system fonts only, three colours max) is a sensible default *in the absence of a brand*. ParkviewLab has a brand, so for ParkviewLab docs the brand below supersedes that default. We keep the discipline's spirit: one self-contained file, no build step, no network, which is why Michroma is embedded as a base64 `woff2`, not fetched.
+> **Relationship to the default for a project without a brand.** [`md-to-html.md`](md-to-html.md#discipline-non-negotiable) gives a default *in the absence of a brand*: three colours at most, and the document's true fonts embedded. ParkviewLab has a brand, so for ParkviewLab docs the brand below takes the place of that default. We keep the discipline's spirit: one self-contained file, no build step, no network, which is why Michroma is embedded as a base64 `woff2`, not fetched.
 
 ## Palette
 

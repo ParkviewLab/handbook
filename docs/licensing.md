@@ -95,6 +95,6 @@ A repo that wants to be maximally reusable can license under `MIT OR Apache-2.0`
 
 ## The handbook follows its own pattern
 
-The `handbook` repo itself follows the per-bucket pattern: `docs/**` and `README.md` are `CC-BY-4.0`, `scripts/**` and `templates/**` are `AGPL-3.0-or-later`, `brand/logos/**` is `LicenseRef-AllRightsReserved`, and the bundled `brand/fonts/**` (Michroma) is `OFL-1.1` (third-party: bundle its license, don't relabel it). Its `REUSE.toml` encodes this and `reuse lint` is green. When a repo vendors a ParkviewLab logo, that file keeps the all-rights-reserved tag.
+The `handbook` repo itself follows the per-bucket pattern: `docs/**` and `README.md` are `CC-BY-4.0`, `scripts/**` and `templates/**` are `AGPL-3.0-or-later` apart from four prose templates, which are `CC-BY-4.0` (`templates/md-to-html/README.md`, `templates/CONTRIBUTING.md` and `templates/LICENSING.md.template` by `REUSE.toml`, `templates/northstar.md` by its own header), `brand/logos/**` is `LicenseRef-AllRightsReserved`, and the bundled `brand/fonts/**` (Michroma) is `OFL-1.1` (third-party: bundle its license, don't relabel it). Its `REUSE.toml` encodes this and `reuse lint` is green. When a repo vendors a ParkviewLab logo, that file keeps the all-rights-reserved tag.
 
 See [`templates/REUSE.toml.template`](../templates/REUSE.toml.template) and [`templates/LICENSING.md.template`](../templates/LICENSING.md.template) to start a new repo.
