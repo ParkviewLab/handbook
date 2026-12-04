@@ -13,7 +13,7 @@ A desktop app whose core is Rust is built with [Tauri 2](https://v2.tauri.app/),
 - **Front end:** plain HTML, CSS and JavaScript in `ui/`, through Tauri's global API object (`"withGlobalTauri": true`), with no Node, npm or bundler, so the repository holds Rust (and Python, where carried) only. `"frontendDist": "../../ui"`; a strict `csp`.
 - **Tauri CLI:** `cargo install tauri-cli --version "^2" --locked`, never npm.
 - **One binary:** `mainBinaryName` is the repo name; where the app also has a command, the app's `main` runs the command for its subcommands and opens the window otherwise, so on macOS the command is the app's own binary, linked onto the path once.
-- **Version SoT:** `VERSION.txt`. Tauri's `version` in `tauri.conf.json` stays `0.0.0`; the build script passes the real one with `--config`, converting a `.devN` to semver's `-devN`.
+- **Version SoT:** `VERSION.txt`. Tauri's `version` in `tauri.conf.json` stays `0.0.0`; the build script passes the real one with `--config`. The tooling gives a `VERSION.txt` app no dev versions: `git dev-release` refuses it, and `git back-merge` adds no open-cycle commit ([`releases.md`](releases.md#development-versioning)).
 
 ## Carrying a Python helper
 
