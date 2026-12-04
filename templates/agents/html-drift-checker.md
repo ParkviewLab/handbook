@@ -25,4 +25,4 @@ Use Bash only for read-only commands. Never edit either file.
 
 ## Report
 
-Four lists, drift in wording first (each item: Markdown text, HTML text, the section), then structural gaps, then discipline violations, then absolute self-links in the Markdown; then one line stating whether the HTML must be re-authored, touched up, or left as is. If there is no drift, say so in one line.
+Five lists, drift in wording first (each item: Markdown text, HTML text, the section), then structural gaps, then discipline violations, then absolute self-links in the Markdown, then inline scripts and animations, each with what it does (not violations); then one line stating whether the HTML must be re-authored, touched up, or left as is. If there is no drift, say so in one line.
