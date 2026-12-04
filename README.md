@@ -72,7 +72,7 @@ This handbook is developed through the flow it prescribes. Work happens on a pre
 
 ## License
 
-Per-bucket (REUSE-compliant): docs are `CC-BY-4.0`, scripts/templates are `AGPL-3.0-or-later`, brand logos are all rights reserved, and the bundled font is `OFL-1.1`. See [docs/licensing.md](docs/licensing.md) and [`LICENSING.md`](LICENSING.md).
+Per-bucket (REUSE-compliant): docs are `CC-BY-4.0`, scripts/templates are `AGPL-3.0-or-later` except four prose templates under `CC-BY-4.0` (`templates/md-to-html/README.md`, `templates/CONTRIBUTING.md`, `templates/LICENSING.md.template` and `templates/northstar.md`), brand logos are all rights reserved, and the bundled font is `OFL-1.1`. See [docs/licensing.md](docs/licensing.md) and [`LICENSING.md`](LICENSING.md).
 
 ---
 <sub>© 2026 Gary Frattarola · Licensed under [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) · part of the ParkviewLab handbook</sub>
