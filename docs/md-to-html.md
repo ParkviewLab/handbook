@@ -41,6 +41,7 @@ For high-impact documents (the northstar, key onboarding or values docs) where c
 
 - Open it in a browser with no network: fonts, logo, and layout all render. Test mentally for Chrome, Safari and Firefox.
 - Grep the file: no `http://`/`https://` fetches (the SVG XML namespace `http://www.w3.org/2000/svg` is fine; it's an identifier, not a request) and no `fonts.googleapis`.
+- List each inline `<script>` and each animation with what it does, and confirm each adds genuine clarity.
 - Resize to a narrow viewport: it collapses cleanly.
 - Read it against the Markdown: wording faithful, and it is *more* legible than the linear source, not just prettier.
 

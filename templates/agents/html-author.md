@@ -35,4 +35,4 @@ Write only `<source>.html` beside the source. Never edit the Markdown; if the Ma
 
 ## Report
 
-What shape you found and which parts got visual treatment and why; any wording you adjusted, with the original and the new line; the verification results; and anything in the Markdown you would change, as a proposal.
+What shape you found and which parts got visual treatment and why; where interactivity or animation was used and what it clarifies; any wording you adjusted, with the original and the new line; the verification results; and anything in the Markdown you would change, as a proposal.
