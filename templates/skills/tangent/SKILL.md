@@ -33,7 +33,7 @@ Set aside because: <the reason>
 What it would take: <agent time, with the waits named, where an estimate can be given>
 ```
 
-`status` takes `open`, `done`, `promoted` or `dropped`; a `promoted` entry also carries `destination: "in-flight"` (the repo's `docs/in-flight_ideas.md`) or `destination: "proposal"`. The properties are what a Base in Obsidian and a `grep` in a session both read, so they are kept exact: every string value in double quotes, the date bare, one keyword per line. The body holds only what the frontmatter does not: the repository and the date are properties, not lines.
+`status` takes `open`, `done`, `promoted` or `dropped`; a `promoted` entry also carries `destination: "in-flight"` (the repo's `docs/in-flight_ideas.md`) or `destination: "proposal"`. An entry may carry `due: <YYYY-MM-DD>`, the date bare: the day on which the idea is to be looked at again. It is the user's to set and to move, and is not written when the entry is recorded. The properties are what a Base in Obsidian and a `grep` in a session both read, so they are kept exact: every string value in double quotes, the date bare, one keyword per line. The body holds only what the frontmatter does not: the repository and the date are properties, not lines.
 
 ## Record one
 
