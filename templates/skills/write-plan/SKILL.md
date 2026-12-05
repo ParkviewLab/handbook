@@ -28,14 +28,14 @@ written: <YYYY-MM-DD>
 `status` takes one of five values:
 
 - `awaiting go-ahead`: written, and nothing in it executed.
-- `in execution`: the go-ahead given; add `approved: <date>`.
-- `waiting`: stopped on a condition or a date; add `waiting-for:` with the condition in a line.
-- `complete`: every step done; add `completed: <date>`.
-- `withdrawn`: not to be carried out; add `withdrawn: <date>` and the reason as the plan's last paragraph.
+- `in execution`: the go-ahead given; add `approved: <YYYY-MM-DD>`.
+- `waiting`: stopped on a condition or a date; add `waiting-for:` with the condition as one quoted string.
+- `complete`: every step done; add `completed: <YYYY-MM-DD>`.
+- `withdrawn`: not to be carried out; add `withdrawn: <YYYY-MM-DD>` and the reason as the plan's last paragraph.
 
-A plan may carry `due: <YYYY-MM-DD>`, set by the user: the day on which the plan is to be looked at again. It is the user's to set and to move.
+A plan may carry `due: <YYYY-MM-DD>`: the day on which the plan is to be looked at again. It is the user's to set and to move.
 
-Each step is a line that can be marked: `- [ ]` whilst it is to do, `- [x]` with the date when it is done. Mark a step in the same breath as finishing it, before telling the user it is done; change `status` when the plan's state changes, not at the end of the session.
+Each step is a line that can be marked: `- [ ]` whilst it is to do, `- [x]` with the date when it is done. Mark a step as soon as it is finished, before telling the user it is done; change `status` when the plan's state changes, not at the end of the session.
 
 A document kept beside a plan says what it is in the same way: `kind` is `rulings`, `review`, `handover`, `proposal` or `record`, and it carries no `status`.
 
@@ -56,11 +56,11 @@ The plan the user approves holds no open decision. Put each one to the user befo
 
 ## A deferral with a date
 
-A plan that sets a step to a later date, or sets a period of waiting before a step (a soak, a trial), does not leave the look on that date to memory. The look is given a one-time scheduled task, made when the waiting begins: for a step set to a date, when the plan is approved; for a period of waiting, when the step that starts it is finished, since the period runs from then.
+A plan that sets a step to a later date, or sets a period of waiting before a step (a soak, a trial), does not rely on anyone remembering to look on that date. The look is given a one-time scheduled task, made when the waiting begins: for a step set to a date, when the plan is approved; for a period of waiting, when the step that starts it is finished, since the period runs from then.
 
 Write the instruction into the plan at the point where it must be obeyed. Under the step that starts the waiting, the plan says: "Make the task here: <what falls due>, <how long after>." When the task is made, write its name and its date beside that line.
 
-The run remembers nothing of this session, so the task's prompt is complete in itself: the plan's path and the step; the condition that was to be met by that day; what to check, read-only, to learn whether it was met; and that the run reports what it finds and changes nothing. The step itself is carried out afterwards, by the user and a session together.
+The run has none of this session's context, so the task's prompt is complete in itself: the plan's path and the step; the condition that was to be met by that day; what to check, read-only, to learn whether it was met; and that the run reports what it finds and changes nothing. The step itself is carried out afterwards, by the user and a session together.
 
 The task's file names its model, and never Fable: write `model:` into the head of its `SKILL.md` as soon as the task is made, and confirm it in the list of tasks. A task without that line runs on the app's default model.
 
