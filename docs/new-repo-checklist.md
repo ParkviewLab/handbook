@@ -34,6 +34,7 @@ The master sequence for bootstrapping a new ParkviewLab repo into every conventi
 
 - [ ] Decide what the product publishes: one or several of the five targets in [`releases.md`](releases.md#what-a-release-publishes) (an image on GHCR, a package on PyPI, a package on npm, installers, documents). The workflows in §4 and the publishers in §5 follow from this.
 - [ ] Each target's packaging: `Dockerfile` (uv base, `/data` volume, `CMD python -m <pkg>`) and `docker-compose.yml` (CHANGE-ME env, named volume) for the image, see [`packaging-and-deployment.md`](packaging-and-deployment.md); the `pyproject.toml` build for PyPI, see [`python-tooling.md`](python-tooling.md); `package.json`'s `files` and `bin` for npm, see [`node-tooling.md`](node-tooling.md); `electron-builder.yml` for installers, see [`electron-tooling.md`](electron-tooling.md), or `scripts/build-app` for a Tauri app's, see [`tauri-tooling.md`](tauri-tooling.md).
+- [ ] For an Electron app's installers: ask the owner whether a Windows installer is built, and record the answer with its ground in `docs/decisions.md`. An app used only on the lab's machines builds none. See [`electron-tooling.md`](electron-tooling.md#packaging-electron-builderyml).
 - [ ] README in the house shape, with the run section for the repo's targets and the Configuration env-var table. See [`documentation.md`](documentation.md).
 
 ## 4. Changelog & CI
