@@ -33,7 +33,7 @@ Set aside because: <the reason>
 What it would take: <agent time, with the waits named, where an estimate can be given>
 ```
 
-`status` takes `open`, `done`, `promoted` or `dropped`; a `promoted` entry also carries `destination: "in-flight"` (the repo's `docs/in-flight_ideas.md`) or `destination: "proposal"`. The properties are what a Base in Obsidian and a `grep` in a session both read, so they are kept exact: every string value in double quotes, the date bare, one keyword per line. The body holds only what the frontmatter does not: the repository and the date are properties, not lines.
+`status` takes `open`, `done`, `promoted` or `dropped`; a `promoted` entry also carries `destination: "in-flight"` (the repo's `docs/in-flight_ideas.md`) or `destination: "proposal"`. An entry may carry `due: <YYYY-MM-DD>`: the day on which the idea is to be looked at again. Only the user sets or moves it; a session writes it only on the user's instruction, so an entry is recorded without it. The properties are what a Base in Obsidian and a `grep` in a session both read, so they are kept exact: every string value in double quotes, every date bare, one keyword per line. The body holds only what the frontmatter does not: the repository and the dates are properties, not lines.
 
 ## Record one
 
@@ -46,7 +46,7 @@ Several tangents found in one stretch of work are several files, not one file wi
 
 ## List the open ones
 
-At the start of work on a repo, and whenever asked: `grep -lE '^target: "?<repo>"?$' "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}/Tangents/Discovered Tangents"/*.md` (the folder holds only the open ones), then the file names and, where a name is not enough, the first paragraph. Give them as a short list: the title, one line of substance, and the date. This is a prompt for the user's judgement, not a plan. An entry is a question, not a commitment, and nothing in Discovered Tangents is acted upon silently.
+At the start of work on a repo, and whenever asked: `grep -lE '^target: "?<repo>"?$' "${PARKVIEWLAB_LIBRARY:-$HOME/dev/ObsidianVaults/LibraryVault}/Tangents/Discovered Tangents"/*.md` (the folder holds only the open ones), then the file names and, where a name is not enough, the first paragraph. Give them as a short list: the title, one line of substance, and the date it was discovered, with its `due` date where it has one. This is a prompt for the user's judgement, not a plan. An entry is a question, not a commitment, and nothing in Discovered Tangents is acted upon silently.
 
 ## Close one
 

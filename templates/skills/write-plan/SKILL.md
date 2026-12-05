@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Write a plan the ParkviewLab way: put it where the user keeps plans, search Discovered Tangents for entries the plan carries out (closed when it is done) or touches (put to the user, one at a time), settle every decision with the user in prose before the go-ahead, and state the dispatch budget. Use when writing a plan, including in plan mode.
+description: Write a plan the ParkviewLab way and keep it current: where it goes, its head and status, Discovered Tangents, settled decisions, the dispatch budget, and a scheduled task for each dated deferral. Use when writing a plan, including in plan mode, and whilst executing one: when a step is finished, a period of waiting begins, or the plan is withdrawn.
 ---
 
 # Write a plan
@@ -9,7 +9,37 @@ A task that is not fully specified is planned before it is executed. The rule is
 
 ## Where the plan goes
 
-Where the user's `CLAUDE.md` names a place for plans, the plan goes there, under the name it gives; otherwise in a Markdown file outside the repositories. Where plan mode prescribes a file of its own, write the plan there whilst planning, and copy it to the user's place as the first step after the go-ahead; from then on only that copy is edited. The plan opens with a Context section: why the change is made, what prompted it, and the intended outcome.
+Where the user's `CLAUDE.md` names a place for plans, the plan goes there, under the name it gives; otherwise in a Markdown file outside the repositories. Where plan mode prescribes a file of its own, write the plan there whilst planning, and copy it to the user's place as the first step after the go-ahead; from then on only that copy is edited. Below its head (the properties in "The plan's status"), the plan's first section is Context: why the change is made, what prompted it, and the intended outcome.
+
+## The plan's status
+
+A plan says what it is and where it stands, at its head, in a form a program can read, and the session that does the work keeps it true.
+
+The plan opens with these properties:
+
+```
+---
+kind: "plan"
+status: "awaiting go-ahead"
+written: <YYYY-MM-DD>
+---
+```
+
+`status` takes one of five values:
+
+- `awaiting go-ahead`: written, and nothing in it executed.
+- `in execution`: the go-ahead given; add `approved: <YYYY-MM-DD>`.
+- `waiting`: stopped on a condition or a date; add `waiting-for:` with the condition as one quoted string.
+- `complete`: every step done; add `completed: <YYYY-MM-DD>`.
+- `withdrawn`: not to be carried out; add `withdrawn: <YYYY-MM-DD>` and the reason as the plan's last paragraph.
+
+A plan may carry `due: <YYYY-MM-DD>`: the day on which the plan is to be looked at again. It is the user's to set and to move.
+
+Each step is a line that can be marked: `- [ ]` whilst it is to do, `- [x]` with the date when it is done. Mark a step as soon as it is finished, before telling the user it is done; change `status` when the plan's state changes, not at the end of the session.
+
+A document kept beside a plan says what it is in the same way: `kind` is `rulings`, `review`, `handover`, `proposal` or `record`, and it carries no `status`.
+
+A finished plan stays where it is. It is the record of what was decided and done, and other plans refer to it by its path.
 
 ## Check Discovered Tangents
 
@@ -24,10 +54,26 @@ Something new found whilst planning, and not taken into the plan, is filed with 
 
 The plan the user approves holds no open decision. Put each one to the user before the go-ahead, in prose at the end of a message: the recommendation and its reasons first, then the options, one per line, then one question. Not through a multiple-choice dialog, even where plan mode suggests one, because the dialog hides the reasoning written before it. Approving a plan does not answer a decision it left open, and a ruling is never extended to a case the user did not rule on.
 
+## A deferral with a date
+
+A plan that sets a step to a later date, or sets a period of waiting before a step (a soak, a trial), does not rely on anyone remembering to look on that date. The look is given a one-time scheduled task, made when the waiting begins: for a step set to a date, when the plan is approved; for a period of waiting, when the step that starts it is finished, since the period runs from then.
+
+Write the instruction into the plan at the point where it must be obeyed. Under the step that starts the waiting, the plan says: "Make the task here: <what falls due>, <how long after>." When the task is made, write its name and its date beside that line.
+
+The run has none of this session's context, so the task's prompt is complete in itself: the plan's path and the step; the condition that was to be met by that day; what to check, read-only, to learn whether it was met; and that the run reports what it finds and changes nothing. The step itself is carried out afterwards, by the user and a session together.
+
+The task's file names its model, and never Fable: write `model:` into the head of its `SKILL.md` as soon as the task is made, and confirm it in the list of tasks. A task without that line runs on the app's default model.
+
+When the date moves, move the task with it. When the step is done early, remove the task.
+
+A step deferred to an event and not a date ("after the next release") cannot be scheduled. List such steps together under a heading of their own in the plan, so that whoever closes the plan sees them.
+
+Scheduled tasks belong to the desktop app on one machine and run whilst it is open. Where the session has no means of making one, say so to the user at the moment the task was due to be made, and give the date.
+
 ## Dispatch budget
 
 State the budget `docs/agents-and-dispatch.md` requires (the greatest number of agents, the greatest number of review rounds per phase, and the conditions on which the work stops and asks), and name each dispatch with its model, effort and advisor. Fable, a workflow and an agent team each need what that rule requires; the rule is not restated here.
 
 ## Scope
 
-This skill governs the writing of a plan. Once the plan is approved, its scope holds: nothing is pulled into it from Discovered Tangents on the session's own initiative, and what is found and set aside during execution is filed as a tangent.
+This skill governs the writing of a plan and, after the go-ahead, what the sections above require during its execution: the copy to the user's place, the plan's status, its dated deferrals and the closing of tangents it carries out. Once the plan is approved, its scope holds: nothing is pulled into it from Discovered Tangents on the session's own initiative, and what is found and set aside during execution is filed as a tangent.
