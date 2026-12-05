@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Write a plan the ParkviewLab way: put it where the user keeps plans, search Discovered Tangents for entries the plan carries out (closed when it is done) or touches (put to the user, one at a time), settle every decision with the user in prose before the go-ahead, state the dispatch budget, give the plan a head with its kind and status and keep it true, and give each deferral with a date a scheduled task. Use when writing a plan, including in plan mode, and when a plan's state changes.
+description: Write a plan the ParkviewLab way and keep it current: where it goes, its head and status, Discovered Tangents, settled decisions, the dispatch budget, and a scheduled task for each dated deferral. Use when writing a plan, including in plan mode, and whilst executing one: when a step is finished, a period of waiting begins, or the plan is withdrawn.
 ---
 
 # Write a plan
@@ -9,7 +9,7 @@ A task that is not fully specified is planned before it is executed. The rule is
 
 ## Where the plan goes
 
-Where the user's `CLAUDE.md` names a place for plans, the plan goes there, under the name it gives; otherwise in a Markdown file outside the repositories. Where plan mode prescribes a file of its own, write the plan there whilst planning, and copy it to the user's place as the first step after the go-ahead; from then on only that copy is edited. After its head ("The plan's status", below), the plan opens with a Context section: why the change is made, what prompted it, and the intended outcome.
+Where the user's `CLAUDE.md` names a place for plans, the plan goes there, under the name it gives; otherwise in a Markdown file outside the repositories. Where plan mode prescribes a file of its own, write the plan there whilst planning, and copy it to the user's place as the first step after the go-ahead; from then on only that copy is edited. Below its head (the properties in "The plan's status"), the plan's first section is Context: why the change is made, what prompted it, and the intended outcome.
 
 ## The plan's status
 
@@ -76,4 +76,4 @@ State the budget `docs/agents-and-dispatch.md` requires (the greatest number of 
 
 ## Scope
 
-This skill governs the writing of a plan, and after the go-ahead two things only: the plan's status and its dated deferrals, by the sections above. Once the plan is approved, its scope holds: nothing is pulled into it from Discovered Tangents on the session's own initiative, and what is found and set aside during execution is filed as a tangent.
+This skill governs the writing of a plan and, after the go-ahead, what the sections above require during its execution: the copy to the user's place, the plan's status, its dated deferrals and the closing of tangents it carries out. Once the plan is approved, its scope holds: nothing is pulled into it from Discovered Tangents on the session's own initiative, and what is found and set aside during execution is filed as a tangent.
