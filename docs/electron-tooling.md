@@ -7,6 +7,8 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ParkviewLab's Electron desktop apps are built on the Node stack ([`node-tooling.md`](node-tooling.md)) plus two extras: [electron-vite](https://electron-vite.org/) bundles the app and [electron-builder](https://www.electron.build/) packages it into per-OS installers. conception-space is the reference implementation. A desktop app whose core is Rust is built with Tauri instead; see [`tauri-tooling.md`](tauri-tooling.md).
 
+Why the Linux packaging rules are what they are, and how to check on a machine for the faults they prevent: [`electron-tooling-why.md`](electron-tooling-why.md) holds the evidence and the dated decisions.
+
 A desktop app diverges from a Node service in a few deliberate ways:
 
 | | Node service ([node-tooling.md](node-tooling.md)) | Electron app (this doc) |
