@@ -87,4 +87,4 @@ When making a decision, these are the questions to keep answering:
 - **Not a place for improvised per-repo process.** Repos differ in *what* they do, not in *how* they're laid out, tooled, licensed, or released. When a repo must deviate, the deviation is documented; when it proves a better way, the handbook is updated with it.
 
 ---
-<sub>© 2026 Gary Frattarola · Licensed under [CC-BY-4.0](../LICENSES/CC-BY-4.0.txt) · part of the ParkviewLab handbook</sub>
+<sub>© 2026 Gary Frattarola · Licensed under CC-BY-4.0 · part of the ParkviewLab handbook</sub>
