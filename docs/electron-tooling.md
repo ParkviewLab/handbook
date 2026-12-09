@@ -7,6 +7,8 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ParkviewLab's Electron desktop apps are built on the Node stack ([`node-tooling.md`](node-tooling.md)) plus two extras: [electron-vite](https://electron-vite.org/) bundles the app and [electron-builder](https://www.electron.build/) packages it into per-OS installers. conception-space is the reference implementation. A desktop app whose core is Rust is built with Tauri instead; see [`tauri-tooling.md`](tauri-tooling.md).
 
+Why the Linux rules (packaging, and windows under Wayland) are what they are, and how to check on a machine for the faults they prevent: [`electron-tooling-why.md`](electron-tooling-why.md) holds the evidence and the dated decisions.
+
 A desktop app diverges from a Node service in a few deliberate ways:
 
 | | Node service ([node-tooling.md](node-tooling.md)) | Electron app (this doc) |
@@ -34,7 +36,8 @@ Copy [`templates/electron-builder.yml`](../templates/electron-builder.yml); set 
 
 - **The Windows installer is decided for each app, by who will use it.** No machine of the lab runs Windows and none is expected, so an app used only on the lab's machines builds no Windows installer (luxprax); an app likely to be useful to people beyond the lab keeps it (scrinotia). The decision is the owner's: put the question when the repo is set up, before its first release, and record the answer with its ground in the repo's `docs/decisions.md`. To build none, remove the `win` and `nsis` sections from `electron-builder.yml`, remove `windows-latest` and `dist/*.exe` from the `installers` job of `release.yml` and of `dev-release.yml`, and declare the difference as a slot of that job, with `workflow = "both"`, in `.github/workflows/.assembly.toml` ([`ci.md`](ci.md#releaseyml-on-v-tag-push)). The template and the parts keep the Windows leg, so `assemble-workflows --check` reports the omission as a declared slot, and a re-assembly writes the leg back and names the slot to be restored by hand. Decided 2026-12-05, after luxprax published a Windows installer that its requirements did not ask for; a decision to build none is due for another look when a Windows workstation joins the lab.
 - **macOS signing + notarization.** When the five Apple secrets are set, the release workflow signs the macOS build with a Developer ID Application cert (`CSC_LINK` = the base64-encoded `.p12`; `CSC_KEY_PASSWORD` = its export password) and notarizes it via an App Store Connect API key (`APPLE_API_KEY_B64` = the base64-encoded `.p8`, which the workflow decodes to a file and points `APPLE_API_KEY` at; plus `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`). `electron-builder.yml` sets `mac.hardenedRuntime: true`, and notarization activates from those env vars (no `mac.notarize: true` needed). The signing env is scoped to the macOS runner (`runner.os == 'macOS'`) so the creds never reach the Windows job; Windows and Linux stay unsigned (where the app builds for Windows, SmartScreen warns on first launch; document the bypass in its README). Keep the five secrets at repo or org level; absent them, macOS falls back to an unsigned build (Gatekeeper warns). electron-builder itself must be 26.16.1 or newer, or signing fails on the current runner image; see [macOS signing needs electron-builder 26.16.1 or newer](#macos-signing-needs-electron-builder-26161-or-newer).
-- **App icon:** drop a 1024×1024 `build/icon.png`; electron-builder derives the `.icns` / `.ico` / Linux icons. With none, the default Electron icon ships.
+- **App icon:** drop a 1024×1024 `build/icon.png`; electron-builder derives the `.icns` / `.ico` from it. For Linux, also commit `build/icons/<n>x<n>.png` for 16, 24, 32, 48, 64, 128, 256 and 512 (`sips -z <n> <n> build/icon.png --out build/icons/<n>x<n>.png`), which electron-builder installs as they are, and cover `build/icons/**` in `REUSE.toml` with the icon. From the PNG alone it installs one icon under `hicolor/1024x1024`, a size the hicolor theme does not list, so GNOME shows its generic icon in the Dock and the app switcher. With none, the default Electron icon ships.
+- **Window name on Linux:** set `"desktopName": "<repo>.desktop"` in `package.json` and keep the template's `linux.syncDesktopName: true`. On Wayland the window's app_id comes from `desktopName`; it must equal the desktop entry's id, or GNOME cannot match a running window to the entry, and Alt-Tab shows the generic icon.
 - **macOS arch:** `macos-latest` is arm64, so the `.dmg` is Apple-Silicon-only; add an x64 / universal build when Intel coverage is needed.
 - **Auto-update:** deferred. electron-builder already emits `latest*.yml` (the electron-updater foundation); wire `electron-updater` when wanted.
 
@@ -66,6 +69,15 @@ A packaged Electron app bundles third-party code (Electron → Chromium/Node, pl
 - **In-app:** a `Help → Open Source Licenses` window reads the bundled files (styled to match the app's own UI), plus a `Source code → GitHub` link in About. Make the Help menu cross-platform: without it Windows/Linux have no About/licenses entry at all.
 
 All `legal/` files are generated build artifacts (gitignored); only the scripts are committed, covered by the `scripts/**` REUSE bucket. (An all-permissive dependency set needs no SBOM or CI license-gate; add those only if a copyleft/unknown dep ever ships.)
+
+## Windows under Wayland
+
+Under Wayland (Ubuntu's default session) an app is told neither where the pointer is on the screen nor where its own windows are, and it may not place a window; the system places it. So:
+
+- **A drag between windows decides by the surface that takes the drop, never by positions.** Use the system's drag and drop: each window's drop targets (a tab bar, a page) accept the drag and report which item arrived; a drag that no surface of the app took is a tear-out. The drag carries only a data type of the app's own (`application/x-<repo>-…`), never text, a file or a link, so that no other app can take it.
+- **A new window opens where the system puts it.** An app cannot open a torn-out window at the pointer or move a window by dragging; Electron exposes no use of Wayland's window-drag protocol, `xdg-toplevel-drag` ([electron/electron#54650](https://github.com/electron/electron/issues/54650)).
+- **Detect Wayland** as a Linux session whose `XDG_SESSION_TYPE` is `wayland` or which has a `WAYLAND_DISPLAY`, unless the app was started with `--ozone-platform=x11` or `--ozone-platform-hint=x11`; keep any position-based behaviour for macOS and X11.
+- **A platform limit is checked against the record of the trial it rests on** before a document or a decision states it.
 
 ## Dev versions are semver
 
