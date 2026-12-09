@@ -2,7 +2,7 @@
 # installers: .dmg (macOS), NSIS .exe (Windows), .AppImage + .deb (Linux).
 # Run after `npm run build`. The macOS build signs + notarizes when the Apple secrets
 # are set, else unsigned (see the handbook's electron-tooling.md). Set appId /
-# productName / publish owner+repo for your app.
+# productName / publish owner+repo for your app, and desktopName in package.json.
 appId: ai.parkviewlab.<repo>
 productName: <Product Name>
 artifactName: ${name}-${version}-${arch}.${ext}
@@ -38,6 +38,10 @@ linux:
     - AppImage
     - deb
   category: Utility
+  # The window's app_id is the package's desktopName, so the launcher matches
+  # a running window to this entry (and so to its icon) on Wayland. Set
+  # "desktopName": "<repo>.desktop" in package.json.
+  syncDesktopName: true
   maintainer: Gary Frattarola <garyf@parkviewlab.ai>
 npmRebuild: false
 # Ship the generated license/notice bundle (run `npm run legal` first; CI does
