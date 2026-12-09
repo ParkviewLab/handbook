@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ParkviewLab's Electron desktop apps are built on the Node stack ([`node-tooling.md`](node-tooling.md)) plus two extras: [electron-vite](https://electron-vite.org/) bundles the app and [electron-builder](https://www.electron.build/) packages it into per-OS installers. conception-space is the reference implementation. A desktop app whose core is Rust is built with Tauri instead; see [`tauri-tooling.md`](tauri-tooling.md).
 
-Why the Linux packaging rules are what they are, and how to check on a machine for the faults they prevent: [`electron-tooling-why.md`](electron-tooling-why.md) holds the evidence and the dated decisions.
+Why the Linux rules (packaging, and windows under Wayland) are what they are, and how to check on a machine for the faults they prevent: [`electron-tooling-why.md`](electron-tooling-why.md) holds the evidence and the dated decisions.
 
 A desktop app diverges from a Node service in a few deliberate ways:
 
@@ -69,6 +69,15 @@ A packaged Electron app bundles third-party code (Electron → Chromium/Node, pl
 - **In-app:** a `Help → Open Source Licenses` window reads the bundled files (styled to match the app's own UI), plus a `Source code → GitHub` link in About. Make the Help menu cross-platform: without it Windows/Linux have no About/licenses entry at all.
 
 All `legal/` files are generated build artifacts (gitignored); only the scripts are committed, covered by the `scripts/**` REUSE bucket. (An all-permissive dependency set needs no SBOM or CI license-gate; add those only if a copyleft/unknown dep ever ships.)
+
+## Windows under Wayland
+
+Under Wayland (Ubuntu's default session) an app is told neither where the pointer is on the screen nor where its own windows are, and it may not place a window; the system places it. So:
+
+- **A drag between windows decides by the surface that takes the drop, never by positions.** Use the system's drag and drop: each window's drop targets (a tab bar, a page) accept the drag and report which item arrived; a drag that no surface of the app took is a tear-out. The drag carries only a data type of the app's own (`application/x-<repo>-…`), never text, a file or a link, so that no other app can take it.
+- **A new window opens where the system puts it.** An app cannot open a torn-out window at the pointer or move a window by dragging; Electron exposes no use of Wayland's window-drag protocol, `xdg-toplevel-drag` ([electron/electron#54650](https://github.com/electron/electron/issues/54650)).
+- **Detect Wayland** as a Linux session whose `XDG_SESSION_TYPE` is `wayland` or which has a `WAYLAND_DISPLAY`, unless the app was started with `--ozone-platform=x11` or `--ozone-platform-hint=x11`; keep any position-based behaviour for macOS and X11.
+- **A platform limit is checked against the record of the trial it rests on** before a document or a decision states it.
 
 ## Dev versions are semver
 
