@@ -14,6 +14,7 @@ The master sequence for bootstrapping a new ParkviewLab repo into every conventi
 - [ ] Pick a name in the house style: mineral/pigment + gerund (or `-mcp`). See [`repo-layout.md`](repo-layout.md#repo-naming).
 - [ ] Create the GitHub repo under `ParkviewLab/`.
 - [ ] Set up the local contained, repo-prefixed worktree layout (`<repo>.git` + `<repo>-main` + `<repo>-develop`). See [`repo-layout.md`](repo-layout.md#creating-the-layout).
+- [ ] Before the repo is made public, search its files, history and pull requests for the lab's machine names, hardware and network addresses; reword the files, and show the owner what the history holds. See [`ai-collaboration.md`](ai-collaboration.md#workflow-rules).
 - [ ] Make `develop` the GitHub default branch (PRs target integration).
 - [ ] Configure merge-commit-only merge settings (merge commits on; squash + rebase off; `merge_commit_title=PR_TITLE` and `merge_commit_message=PR_BODY`; auto-delete branches). See [`ci.md`](ci.md#repo-merge-settings).
 
