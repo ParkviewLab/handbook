@@ -6,8 +6,9 @@ This repo follows the [ParkviewLab handbook](https://github.com/ParkviewLab/hand
 **If present, read `docs/northstar.md` before working.** It states the project's intent and is authoritative.
 
 ## Shared-state writes need explicit authorization
-- **Merging a feature PR into `develop` is the user's call.** A broad directive ("fix all that", "finish it") authorizes work on the branch, not the merge. The back-merge pull request of a release is merged under that release's ask; nothing else is inferred from it.
-- **Tagging, cutting a release, force-pushing, or pushing to a protected branch each need an explicit, per-action go-ahead**: never inferred from a descriptive label (e.g. "→ v0.1.1"). One release ask covers the whole CLI release flow, `git back-merge` included: its merge of the back-merge pull request once `develop`'s required checks have passed on the head, and the force push of its own `back-merge-<tag>` branch where it refreshes it.
+- **Merging a feature PR into `develop` is the user's call.** A broad directive ("fix all that", "finish it") authorizes work on the branch, not the merge. The changelog pull request of a release is merged under that release's ask; nothing else is inferred from it.
+- **`main`, `live` and release tags are an organisation owner's alone.** An agent does not change `main` or `live` and makes no tag: the promotion, bump, tag, push and `git back-merge` of a release are the owner's to run.
+- **Cutting a release, force-pushing, or pushing to a protected branch each need an explicit, per-action go-ahead**: never inferred from a descriptive label (e.g. "→ v0.1.1").
 
 ## Workflow basics
 - Work in an ephemeral, prefixed worktree off `develop` (`feature-`/`fix-`/`doc-`/…); don't commit on `develop`/`main` directly. Open a PR into `develop`.

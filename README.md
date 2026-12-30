@@ -37,7 +37,7 @@ Start with [`docs/northstar.md`](docs/northstar.md) (or the designed [`docs/nort
 | [documentation.md](docs/documentation.md) | `docs/` convention, northstar structure, README shape, dual-track HTML |
 | [md-to-html.md](docs/md-to-html.md) | How to author (not convert) designed HTML from Markdown |
 | [brand.md](docs/brand.md) | Palette, fonts, logos, voice |
-| [ci.md](docs/ci.md) | The workflows, the release parts and how a release is assembled from them, org secrets, action pinning, `dev-tools` |
+| [ci.md](docs/ci.md) | The workflows, the release parts and how a release is assembled from them, who may change what, environments and secrets, action pinning, `dev-tools` |
 | [ai-collaboration.md](docs/ai-collaboration.md) | The behavioural contract for AI devs |
 | [ai-collaboration-why.md](docs/ai-collaboration-why.md) | Why a rule of the contract is as it is: the case that prompted it and the dated rulings |
 | [agents-and-dispatch.md](docs/agents-and-dispatch.md) | The agent definitions (thirteen, each with its model and effort), the dispatch rule (models and effort by the level of the work, planning, verification), user-level installation |
