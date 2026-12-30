@@ -55,7 +55,7 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: |
           fail=0
-          flag() { echo "::error::$1 changed in a feature PR — version bumps happen at release on the release branch, not in feature work (handbook releases.md)."; fail=1; }
+          flag() { echo "::error::$1 changed in a feature PR; version bumps happen at release, on the release branch, not in feature work (handbook releases.md)."; fail=1; }
           new_file() { echo "$1 is new in this PR (origin/$BASE has none): a first introduction is not a bump."; }
           # The project's own version in a TOML file: [project].version in
           # pyproject.toml; in Cargo.toml [package].version, or
