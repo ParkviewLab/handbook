@@ -76,6 +76,6 @@
           fi
           if [ "$(printf '%s\n' "$PREV" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]; then
             echo "tag $TAG is not greater than the previous release tag $PREV"
-            echo "versions only ever increase — bump past $PREV, then re-tag from main"
+            echo "versions only ever increase — bump past $PREV on a release branch"
             exit 1
           fi

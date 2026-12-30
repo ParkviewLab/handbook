@@ -11,7 +11,7 @@ The reasoning behind these rules, with the alternatives set aside and the dated 
 
 ## Who may change what
 
-Three rulesets of the organisation, each covering every repository, future ones included:
+Three rulesets of the organisation; `main: owner only` covers every repository, future ones included:
 
 | Ruleset | Refs | Rules | Bypass |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Three rulesets of the organisation, each covering every repository, future ones 
 | the reviewer's mark | branch `main` | require the status check `reviewer/verdict`, with the App `parkviewlab-reviewer` as its expected source | the organisation's administrators, "Always" |
 | `release tags: owner only` | every tag name | restrict creations, updates and deletions, block force pushes | the organisation's administrators, and the App `parkviewlab-release` |
 
-- **"Exempt"**, a bypass mode GitHub added on 2025-09-10, means that the rules are not run for that actor and no bypass prompt is shown: the owner sees the ordinary merge button, and everyone else reads "Merging is blocked". `main: owner only` is limited to switched repositories until none is left whose release workflow writes to `main` ([`releases.md`](releases.md#until-a-repository-has-switched)).
+- **"Exempt"**, a bypass mode GitHub added on 2025-09-10, means that the rules are not run for that actor and no bypass prompt is shown: the owner sees the ordinary merge button, and everyone else reads "Merging is blocked". The two rules on `main` are limited to switched repositories until none is left whose release workflow writes to `main` ([`releases.md`](releases.md#until-a-repository-has-switched)).
 - **The reviewer's mark** is not satisfied by a check or status of the same name from any other account or from a workflow's own token, and one that is pending or failed keeps the pull request blocked. "Always" is the owner's deliberate override after an unfavourable mark, by a tick box. The ruleset comes into force when the reviewer is in service ([`releases.md`](releases.md#the-checks-and-the-reviewer)).
 - **Every tag name** is covered, because a release published under some other tag name would otherwise be accepted and reported as the newest release.
 
@@ -54,7 +54,7 @@ gh api -X POST repos/<owner>/<repo>/branches/develop/protection/enforce_admins  
 gh api -X DELETE repos/<owner>/<repo>/branches/develop/protection/enforce_admins   # unbind, only where releases.md prescribes it
 ```
 
-GitHub's rule is that a protection rule's restrictions do not apply to administrators by default, and that this setting applies them too. Binding changes nothing in the flow; it makes `develop`'s checks the gate for every write, including a mistaken one. A write in an emergency then needs the setting switched off and on again, which is an explicit change to the repo's settings rather than a routine consequence of the flow. [`releases.md`](releases.md#the-releases-last-step-the-back-merge-pull-request) prescribes two: the repair of a version-line conflict, and the exception's direct back-merge, whose one push carries, in a code repo, the open-cycle commit that `git dev-release --open --direct` makes after the merge. Until a repo has switched, its release writes `develop` directly, with the setting switched off for those pushes and on again after them, as [`releases.md`](releases.md#until-a-repository-has-switched) gives it.
+GitHub's rule is that a protection rule's restrictions do not apply to administrators by default, and that this setting applies them too. Binding changes nothing in the flow; it makes `develop`'s checks the gate for every write, including a mistaken one. A write in an emergency then needs the setting switched off and on again, which is an explicit change to the repo's settings rather than a routine consequence of the flow. [`releases.md`](releases.md#the-releases-last-step-the-back-merge-pull-request) prescribes two: the repair of a version-line conflict, and the exception's direct back-merge, whose one push carries, in a code repo, the open-cycle commit that `git dev-release --open --direct` makes after the merge. Until a repo allows merge commits, its release writes `develop` directly, with the setting switched off for those pushes and on again after them, as [`releases.md`](releases.md#until-a-repository-has-switched) gives it.
 
 ## Repo merge settings
 
