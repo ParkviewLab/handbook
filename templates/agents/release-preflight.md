@@ -34,6 +34,6 @@ Use Bash only for reads: `git fetch`, `git log`, `git status`, `git diff`, `git 
 
 1. Blockers, if any, first; if there is one, say the release should not proceed.
 2. The proposed bump kind (major, minor, or patch, or `release` to ship a declared dev target) with a one-line rationale in the handbook's terms: a breaking change means major, any `feat:` means minor, otherwise patch; for docs repos, by significance.
-3. The exact command sequence from `docs/releases.md` for this repo, as text for the user to authorise: the changelog pull request (none in a documents repository or one not yet changed over), then the owner's commands, starting from `<repo>-main` and ending with `git back-merge` and the merge of its pull request, or, in a repo that has not switched to merge commits, with the direct back-merge of that page's section "Until a repository has switched".
+3. The exact command sequence from `docs/releases.md` for this repo, as text for the user to authorise: the changelog pull request (none in a documents repository, or where `develop`'s `release.yml` still has a `changelog` job), then the owner's commands, starting from `<repo>-main` and ending with `git back-merge` and the merge of its pull request, or, in a repo that has not switched to merge commits, with the direct back-merge of that page's section "Until a repository has switched".
 4. What the previous version was and what the new one would be.
 5. A line stating that document currency is not covered here and that `docs-currency-checker`'s verdict is a separate input to the decision.

@@ -88,7 +88,7 @@ The release workflow writes no changelog: its gate refuses a tag whose `CHANGELO
 
 ## A repository not yet changed over
 
-Its release workflow runs the script in a `changelog` job, after the tag ([`releases.md`](releases.md#until-a-repository-writes-its-changelog-before-the-release)), from a checkout of dev-tools pinned to a release, in two phases:
+Where a release workflow still has a `changelog` job, that job runs the script after the tag ([`releases.md`](releases.md#until-a-repository-writes-its-changelog-before-the-release)), from a checkout of dev-tools pinned to a release, in two phases:
 
 - `--mode=generate` reads the history at the tag and the repo's merged pull requests, asks the model for the Highlights paragraph, and writes the complete section to `release-body.md` at the repository root. With `--reuse-committed`, which the release workflow passes, it first looks for the tag's section in `CHANGELOG.md` on `origin/main`; when the section is there, it writes it to `release-body.md` unchanged and makes no call, so a re-run of a job that failed after the section was committed creates the Release from the committed text.
 - `--mode=insert` puts `release-body.md` into `CHANGELOG.md` below `## [Unreleased]`, creating the file where it is absent. It uses no network, and it does nothing when `CHANGELOG.md` already holds the tag's section, so a re-run never adds a second one.

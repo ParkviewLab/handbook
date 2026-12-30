@@ -140,7 +140,7 @@ Every repo's release workflow is `.github/workflows/release.yml`, whatever the r
 | `changelog.yml` | `release` | the GitHub Release, its notes the tag's section of `CHANGELOG.md` |
 | `documents.yml` | `release` | the GitHub Release with GitHub's generated notes |
 
-No release part restores or saves an Actions cache, because a run at a tag can restore a cache that a run on `develop` wrote.
+No release part restores or saves an Actions cache, because a run at a tag can restore a cache that a run on `develop` wrote. A slot restored by hand brings none back, which `--check` does not see under a declared slot.
 
 The assembly is a concatenation: `head.yml`, `gate.yml`, the part of each target in the order `docker`, `pypi`, `npm`, `installers`, and then `changelog.yml`; for the documents target, `documents.yml` after the gate and nothing else. Then, in the `release` job of `changelog.yml`, replace `TARGET_JOBS` in `needs:` with the target jobs, and delete the "Download all built installers" step unless the repo has the installers target. Add the SPDX header the repo's REUSE layout asks for. An image-only service, for instance:
 

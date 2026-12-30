@@ -147,7 +147,7 @@ git push --follow-tags         # the tag push fires the release workflow
 git back-merge                 # the release's last step, as for any release
 ```
 
-A hotfix has no changelog pull request: its section is written on `main`, as a commit of the releaser's before the bump, by the same command.
+A hotfix has no changelog pull request: its section is written on `main`, as a commit of the releaser's before the bump, by the same command, except in a documents repo and where `main`'s `release.yml` still has a `changelog` job.
 
 `-m 1` replays the merge's whole change against its first parent, which is the pull request's change and nothing else (git refuses to pick a merge without it). The pick is a copy of a commit GitHub made, so the changelog recognises it by patch-id and lists that pull request once, by its number, in the release that ships it, and does not list it again when its merge arrives with the next promotion. Picking the branch's commits one by one instead loses that: each is listed under Direct commits, by subject and short hash ([`commits-and-changelogs.md`](commits-and-changelogs.md#how-a-releases-list-is-built)).
 
@@ -229,7 +229,7 @@ gh release create vX.Y.Z --title vX.Y.Z --notes-file <notes> --verify-tag <insta
 gh run rerun <run-id> --failed
 ```
 
-Where the tag holds no `CHANGELOG.md`, the notes are written by hand. A defect in the workflow file is then fixed on `develop` and checked at the next release.
+A defect in the workflow file is then fixed on `develop` and checked at the next release.
 
 ## The release's last step: the back-merge pull request
 
