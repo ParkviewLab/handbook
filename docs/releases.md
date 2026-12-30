@@ -7,19 +7,20 @@ SPDX-License-Identifier: CC-BY-4.0
 
 ## The process in short
 
-1. An agent works on a branch and opens a pull request into `develop` ([the working branch](branching.md#working-branch-lifecycle-ephemeral-worktree)).
-2. Once the checks pass, an agent under its own account merges it; an agent under a person's account waits for that person's word ([who merges](branching.md#who-merges)).
-3. When a release is wanted, the releaser is given the proposed version and confirms it ([version rules](#version-rules)).
-4. An agent writes the changelog on `develop`, as the last merge ([cutting a release](#cutting-a-release)).
-5. The owner promotes `develop` to `main`, sets the version and pushes the tag ([cutting a release](#cutting-a-release)).
-6. GitHub builds, signs and publishes ([what the release workflow does](#what-the-release-workflow-does)).
-7. The owner runs the back-merge, which closes the release ([the back-merge](#the-releases-last-step-the-back-merge-pull-request)).
+1. An agent creates a branch on GitHub and a local worktree of it, and works there ([the working branch](branching.md#working-branch-lifecycle-ephemeral-worktree)).
+2. The agent opens a pull request into `develop`.
+3. When the checks pass, the agent merges it, then removes the worktree and the branch. An agent signed in as a person waits for that person's word before merging ([who merges](branching.md#who-merges)).
+4. When a release is wanted, an agent gives the owner a proposed version number to confirm ([version rules](#version-rules)).
+5. An agent writes the changelog on `develop`. This is the last merge before the release ([cutting a release](#cutting-a-release)).
+6. The owner moves `develop` to `main`, sets the version and pushes the tag ([cutting a release](#cutting-a-release)).
+7. GitHub builds, signs and publishes ([what the release workflow does](#what-the-release-workflow-does)).
+8. The owner runs the back-merge, which closes the release ([the back-merge](#the-releases-last-step-the-back-merge-pull-request)).
 
-A repository that has not yet brought in the new workflow has no step 4: its release workflow writes the changelog after the tag, commits it to `main` and signs with the organisation's secrets, and until every repository has changed over the organisation's ruleset does not cover `main` ([until then](#until-a-repository-writes-its-changelog-before-the-release)).
+Agents may write and change workflows. Only the owner changes `main` or `live` or makes a release tag, and the signing keys open only for such a tag ([who may change what](ci.md#who-may-change-what)).
 
-A documents repository keeps no changelog and signs nothing, so it has no step 4 ([cutting a release](#cutting-a-release)).
+A repository that has not yet brought in the new workflow has no step 5: its release workflow writes the changelog after the tag, commits it to `main` and signs with the organisation's secrets, and until every repository has changed over the organisation's ruleset does not cover `main` ([until then](#until-a-repository-writes-its-changelog-before-the-release)).
 
-Agents write and change workflows, but only an organisation owner changes `main` or `live` or makes a release tag, and the signing keys open only for such a tag ([who may change what](ci.md#who-may-change-what)).
+A documents repository keeps no changelog and signs nothing, so it has no step 5 ([cutting a release](#cutting-a-release)).
 
 Why a release carries the jobs it does, and why the release comes back to `develop` through a pull request: [`releases-why.md`](releases-why.md) and [`branching-why.md`](branching-why.md) hold the alternatives set aside, the evidence and the dated rulings.
 

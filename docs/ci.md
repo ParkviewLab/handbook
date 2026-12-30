@@ -22,6 +22,8 @@ Agents work under an account of their own with the role Write: they push branche
 
 Until every repository has changed over ([`releases.md`](releases.md#until-a-repository-writes-its-changelog-before-the-release)), the organisation's ruleset does not cover `main`. A repository that has not changed over also has its release workflow commit the changelog to `main` under the workflow's own account, and signs with the organisation's secrets. A documents repository keeps no changelog and signs nothing, so its release uses no environment.
 
+Releases are immutable in every repository of the organisation: once a release is published, its files and its tag cannot be changed, so a mistake in one is put right by the next version. Releases published before 2026-12-29 are not covered.
+
 What Write can still publish without a tag: a workflow on any branch can push a container image to the repository's GHCR package under any image tag, so a server names each image by version and digest. A registry reached by trusted publishing is kept by the publisher instead: every one, on PyPI, TestPyPI and npm, a scoped alias's included, names its environment.
 
 ## Required checks before merge
