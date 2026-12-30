@@ -148,7 +148,7 @@ Durations, agent wall-clock, measured: the switch pull request about 20 minutes,
 
 ## 2026-12-29: the section is prepared before the release
 
-The section moves from the release workflow to `develop` (the grounds: [`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main)). The list is built by the same seven rules, over the range that ends at `HEAD` since the tag does not exist yet, and the paragraph is written by whoever prepares the release in place of a model call in CI. The rules are unchanged, so where the section is prepared again after the changelog's own pull request has merged, the list names that pull request; no exclusion was added. The other modes stay for the repositories not yet changed over.
+The section moves from the release workflow to the release branch ([`releases-why.md`](releases-why.md#2026-12-29-a-release-is-a-pull-request-and-the-owners-merge-approves-it)), after being placed for a time on `develop`. The list is built by the same seven rules, over the range that ends at `HEAD` since the tag does not exist yet, and the paragraph is written by the agent that prepares the release in place of a model call in CI. The rules are unchanged. The other modes stay for the repositories not yet switched.
 
 ## Decision record
 
@@ -180,4 +180,4 @@ The section moves from the release workflow to `develop` (the grounds: [`release
 | 2026-09-18 | A refused or truncated Highlights call (NR02, CR03) | The placeholder; no server-side fallback, which would write with a model the script does not pin |
 | 2026-09-18 | Whether a tag ruleset with no bypass actor binds an administrator | It does: on a scratch repository, every move and deletion was refused |
 | 2026-09-18 | What a pin must name (the first open point, refined) | A release whose run passed, at or after the floor, the newest such release that changed the pinned script; supersedes the requirement of the newest passing release, whilst a pin that is moved still takes the newest release whose run passed |
-| 2026-12-29 | Where the section is written | On `develop` before the release, the seven rules unchanged and the paragraph written by whoever prepares it |
+| 2026-12-29 | Where the section is written | On the release branch, the seven rules unchanged and the paragraph written by the agent that prepares the release |

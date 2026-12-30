@@ -80,17 +80,46 @@ The review's three quarters of an hour were 21 minutes of review, five lenses ru
 
 The migration's three quarters of an hour cost 43 agents over eleven repositories, and one more run for jonobones. Almost every finding the auditor raised in them was no defect. That measurement is the evidence behind the later proposal to make dispatch an escalation rather than the floor, and to turn cross-repo propagation into a tool.
 
-## 2026-12-29: the changelog is written before the release, and only an owner changes `main`
+## 2026-12-29: the changelog is written before the release
 
-Only an organisation owner may change `main` or make a `v*` tag; the organisation's rulesets hold this, and `main` joins them once every repository's release workflow has changed over. The `changelog` job pushes to `main` under the workflow's own account and would be refused. Exempting that account was set aside: whoever can push a branch can write a workflow that uses it, so the exemption would reopen `main`. So the section is written on `develop`, by pull request, as the last merge before the promotion, and the release job reads it from the tag and writes nothing to the repository. Whoever prepares the release writes the Highlights paragraph, so the release holds no model key. A hotfix's section is a commit of the releaser's on `main`, by the same command, since nothing from `develop` but the picked pull request ships in it.
+Only the owner may change `main`, and a `changelog` job pushes to `main` under the workflow's own account, so it would be refused. Exempting that account was set aside: whoever can push a branch can write a workflow that uses it, so the exemption would reopen `main`. So the section is written before the release, and the release job reads it from the tag and writes nothing to the repository. The agent that prepares the release writes the Highlights paragraph, so the release holds no model key. It was first decided that the section be written on `develop`, by a pull request of its own, as the last merge before a promotion; the next entry changes that place.
 
 The gate refuses a tag whose `CHANGELOG.md` lacks the tag's section, so that a forgotten section stops the release before anything is published rather than after. The gate is one part and documents repositories keep no such file, so where the file is absent it fails only if the release workflow reads it. A release job that finds a draft Release fails rather than passing, since an interrupted upload leaves one with files missing. No release part uses an Actions cache, since a run at a tag can restore a cache that a run on `develop` wrote.
 
-The signing secrets move from the organisation to an environment `release` limited to `v*` tags, and npm's publish takes an environment `npm`: a workflow on any branch can read an organisation secret, whereas a secret in an environment limited to `v*` tags is read only by a run at such a tag, which only an owner can make.
+The signing secrets move from the organisation to an environment `release`, and npm's publish takes an environment `npm`: a workflow on any branch can read an organisation secret, whereas a secret of an environment is read only by a job whose ref the environment admits.
 
-Agents work under an account of their own with the role Write: they push branches, open pull requests, write workflows and merge into `develop` once the checks pass, without being asked, as the owner settled: what reaches `develop` reaches no release until an owner promotes and tags it. An agent under a person's account holds that person's rights, and merges on their word. `git back-merge` needs admin rights to read the merge settings, so it stays with the releaser.
+## 2026-12-29: a release is a pull request, and the owner's merge approves it
 
-The costs: a pull request merged after the changelog's needs the section prepared again, and the list then names the changelog's own pull request; a repository's first release with a changelog must carry the file; and the release takes an owner at the keyboard.
+Decided by the owner:
+
+- A release is a pull request from a release branch into `main`, and the owner's merge of it is the approval.
+- The changelog is written on that release branch, which changes the decision above that it is written on `develop`: the version, the section and the code then arrive, and are read, together, and no rule about the last merge into `develop` is needed.
+- The reviewer's mark, from an App of its own, is required, so that no other account can give it; three unfavourable reports go to the owner.
+
+Set aside:
+
+- **The owner's promotion at the command line** (promote, bump, tag, push, back-merge): steps typed by hand at every release.
+- **A script that performs the release:** problems arise at a release, and putting them right needs an agent's judgement of the intent.
+- **The working agent merging into `main` or making the tag:** it should not hold that power.
+
+## 2026-12-30: the tag is made on GitHub, and one organisation rule locks `main`
+
+Decided by the owner:
+
+- The tag is made on GitHub by a workflow on `main`, as the App `parkviewlab-release`, whose key is in an environment that admits only `main` and release tags.
+- The tag ruleset covers every tag name, since a release published under some other tag name would otherwise be accepted and reported as the newest release.
+- `main` is locked by one organisation ruleset, with the owner exempt.
+- Each release signals the lab's web site, and `live` is the default branch of a web site, since GitHub runs a signalled or scheduled workflow from the default branch's copy.
+- A web site's pages are published by a pull request that the reviewer reads.
+
+The mechanisms were tried on GitHub before the decision, except one repository signalling another.
+
+Set aside:
+
+- **A list of who may push, in each repository's classic branch protection:** it is one list per repository and is not available for a personal account's repository, whereas one organisation rule covers all of the organisation's.
+- **A bypass entry in the mode "Always" on the rule for `main`:** every merge by the owner would then show "Merging is blocked" and a bypass tick box, whatever the reviewer had said.
+- **Workload federation for the release App:** ten policies per App against some twenty releasing repositories, and in preview.
+- **A workflow's own token making the tag:** the tag rule refuses it, and a push made with it starts no workflow.
 
 ## Decision record
 
@@ -107,5 +136,13 @@ The costs: a pull request merged after the changelog's needs the section prepare
 | 2026-09-18 | The order against the builds in flight (T8) | This fix first, the other plans amended to it; the changelog build's untouched files start at once |
 | 2026-09-18 | The dev gate and installers (T9) | Ruled for the real-merges build (its decision 5): one dev gate for every target, the installers part writing the computed dev version into the version file in its workspace as the registry parts will, nothing committed, and `git dev-release` keyed on its declared input alone. Until that build lands, the dev parts read the version file that `git dev-release` commits and pushes to `develop` |
 | 2026-09-18 | The installers' dev counterpart (T10) | Unsigned installers kept seven days as workflow artifacts, with no tag and no GitHub Release; a pre-release set aside |
-| 2026-12-29 | Where the changelog is written | On `develop`, by pull request, before the promotion; exempting the workflow's account on `main` set aside |
-| 2026-12-29 | Where the signing secrets are kept | In the environment `release`, limited to `v*` tags, not as organisation secrets |
+| 2026-12-29 | When the changelog is written | Before the release, the release job writing nothing to the repository; exempting the workflow's account on `main` set aside |
+| 2026-12-29 | Where the signing secrets are kept | In the environment `release`, not as organisation secrets |
+| 2026-12-29 | How a release reaches `main` | By a pull request from a release branch, the owner's merge being the approval; a promotion typed at the command line, a script that releases, and an agent that merges or tags set aside |
+| 2026-12-29 | Where the changelog is written | On the release branch, in place of `develop` |
+| 2026-12-29 | The reviewer's mark | Required, from an App of its own; three unfavourable reports go to the owner |
+| 2026-12-30 | Who makes the tag | A workflow on `main`, as the App `parkviewlab-release`; workload federation and the workflow's own token set aside |
+| 2026-12-30 | Which tags the ruleset covers | Every tag name |
+| 2026-12-30 | What locks `main` | One organisation ruleset, the owner "Exempt"; a list per repository and a bypass "Always" set aside |
+| 2026-12-30 | How the web site learns of a release | Each release signals it; `live` becomes the sites' default branch |
+| 2026-12-30 | How a web site's pages are published | By pull request, read by the reviewer, merged by the owner |
