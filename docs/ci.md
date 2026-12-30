@@ -11,21 +11,22 @@ The reasoning behind these rules, with the alternatives set aside and the dated 
 
 ## Who may change what
 
-Three rulesets of the organisation; `main: owner only` covers every repository, future ones included:
+The organisation's rulesets:
 
-| Ruleset | Refs | Rules | Bypass |
-|---|---|---|---|
-| `main: owner only` | branch `main` | restrict updates, restrict deletions, block force pushes | the organisation's administrators, "Exempt" |
-| the reviewer's mark | branch `main` | require the status check `reviewer/verdict`, with the App `parkviewlab-reviewer` as its expected source | the organisation's administrators, "Always" |
-| `release tags: owner only` | every tag name | restrict creations, updates and deletions, block force pushes | the organisation's administrators, and the App `parkviewlab-release` |
+| Ruleset | Refs | Rules | Bypass | In force (2026-12-30) |
+|---|---|---|---|---|
+| `main: owner only` | branch `main` | restrict updates, restrict deletions, block force pushes | the organisation's administrators, "Exempt" | made and proved in one trial repository; widened to a repository when it switches |
+| the reviewer's mark | branch `main` | require the status check `reviewer/verdict`, with the App `parkviewlab-reviewer` as its expected source | the organisation's administrators, "Always" | likewise, and in force once the reviewer is in service |
+| `release tags: owner only` | every tag name | restrict creations, updates and deletions, block force pushes | the organisation's administrators, and the App `parkviewlab-release` | on every repository of the organisation |
+| `published branches: owner only` | branch `live` | restrict creations, updates and deletions, block force pushes | the owner | on every repository of the organisation |
 
-- **"Exempt"**, a bypass mode GitHub added on 2025-09-10, means that the rules are not run for that actor and no bypass prompt is shown: the owner sees the ordinary merge button, and everyone else reads "Merging is blocked". The two rules on `main` are limited to switched repositories until none is left whose release workflow writes to `main` ([`releases.md`](releases.md#until-a-repository-has-switched)).
+- **"Exempt"**, a bypass mode GitHub added on 2025-09-10, means that the rules are not run for that actor and no bypass prompt is shown: the owner sees the ordinary merge button, and everyone else reads "Merging is blocked". The two rules on `main` are widened to a repository when it switches, since until then its release workflow writes to `main` ([`releases.md`](releases.md#until-a-repository-has-switched)); once every repository has switched they cover them all, future ones included.
 - **The reviewer's mark** is not satisfied by a check or status of the same name from any other account or from a workflow's own token, and one that is pending or failed keeps the pull request blocked. "Always" is the owner's deliberate override after an unfavourable mark, by a tick box. The ruleset comes into force when the reviewer is in service ([`releases.md`](releases.md#the-checks-and-the-reviewer)).
 - **Every tag name** is covered, because a release published under some other tag name would otherwise be accepted and reported as the newest release.
 
-Agents work under the organisation's member account for agents, with the role Write: they push branches, open pull requests, merge into `develop` once the checks pass, and may write and change workflows, which the reviewer reads before each release. They cannot change `main` or `live`, cannot make a tag or publish a release under a new one, and cannot reach the secrets of the environment `release` from a branch. The owner's merge of the release pull request is the only act that releases. An agent working under a person's account merges only on that person's word ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)). Only the owner changes a website's `live` ([`website.md`](website.md)).
+Agents work under the organisation's member account for agents, with the role Write: they push branches, open pull requests, merge into `develop` once the checks pass, and may write and change workflows, which the reviewer, once in service, reads before each release. They cannot change `live`, or the `main` of a switched repository, cannot make a tag or publish a release under a new one, and cannot reach the secrets of the environment `release` from a branch. In a switched repository the owner's merge of the release pull request is the only act that releases. An agent working under a person's account merges only on that person's word ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)). Only the owner changes a website's `live` ([`website.md`](website.md)).
 
-A repository owned by a personal account is not reached by an organisation's rulesets or Apps, and GitHub refuses there the classic list of who may push, so the same three rules are made as that repository's own rulesets (the repository's administrator "Exempt" on the rule for `main`), with that account's own two Apps.
+A repository owned by a personal account is not reached by an organisation's rulesets or Apps, and GitHub refuses there the classic list of who may push, so the same rules on `main` and on tags are made as that repository's own rulesets (the repository's administrator "Exempt" on the rule for `main`), with that account's own two Apps.
 
 Releases are immutable in every repository of the organisation: once a release is published, its assets and its tag are locked, so a mistake in one is put right by the next version; its title and notes stay editable. Releases published before 2026-12-29 are not covered.
 
@@ -45,7 +46,7 @@ A PR can't merge into `develop` until its required checks are green, enforced by
 - `pytest -m "not network and not integration"` (the fast test tier)
 - **`licenses`** (`license-check.yml`: a pip-licenses copyleft block) where the repo's license requires it [`license-check.yml`]
 
-(A docs repo like this handbook has no code, so it runs only `reuse` + `version guard` on PRs, and, at a release, `tag-on-merge.yml` and its release workflow, the documents target's; see below.)
+(A docs repo like this handbook has no code, so it runs only `reuse` + `version guard` on PRs, and, at a release, its release workflow and, once switched, `tag-on-merge.yml` before it, the documents target's; see below.)
 
 **Enforcement.** Add these as required status checks on `develop`, strict, so that a pull request merges only when its branch is up to date with `develop` and its checks ran on what will land (Settings → Branches, or `gh api`). The release does not need a way round them: it reaches `main` by a pull request, and the back-merge and the dev cycle it opens reach `develop` by a pull request that passes them ([`releases.md`](releases.md#the-releases-last-step-the-back-merge-pull-request)). So nothing in the flow writes to `develop` outside its protection, and administrators are bound on `develop` in every repo whose `develop` is protected, a new repo as soon as its protection is set, and on a website's `staging` alike, at `branches/staging/…` ([`website.md`](website.md#ci)):
 
@@ -110,6 +111,8 @@ Because the check is *unchanged-vs-base* (not a format check), it's fine for a c
 
 The check is evaluated on explicit commits, never on the checked-out `HEAD`: the head is `github.event.pull_request.head.sha`, and the base is the synthetic merge's first parent (`git rev-parse HEAD^1`), the `develop` tip this run was tested against, because GitHub does not document when the event's `base.sha` is refreshed. `HEAD` itself is the synthetic merge, which is a merge commit not on `main`, so a check computed from it would refuse every back-merge. The checkout keeps `fetch-depth: 0` and nothing re-fetches a branch shallow: a shallow `develop` makes every ancestry and merge-base answer through its tip wrong, and the check refuses a shallow repository outright.
 
+**The release check**, for a pull request into `main`, is a second job, `release-version`, which finds before the merge what `tag-on-merge.yml` and the release gate would refuse after it: the head's version file holds a release version, `X.Y.Z`, strictly above the newest `v*` tag, and, where the repo keeps a changelog, its `CHANGELOG.md` has the section for that version. No rule requires it ([`releases.md`](releases.md#the-checks-and-the-reviewer)). The workflow also runs when a pull request is edited, so that one moved from `main` to `develop` is checked again rather than keeping a skipped `no-version-change`, which would count as passed.
+
 ## `test.yml`: code repos, on every PR/push
 
 Triggers on `pull_request` and `push` to `main` and `develop`. Steps:
@@ -134,7 +137,7 @@ The test subset excludes the slow/networked tiers (see [`testing.md`](testing.md
 
 ## `tag-on-merge.yml`: the tag after a release merge
 
-Every releasing repository carries [`tag-on-merge.yml`](../templates/.github/workflows/tag-on-merge.yml) whole. On a push to `main`, in the environment `release`, it reads the version and makes the tag `v<version>` as the App `parkviewlab-release` ([`releases.md`](releases.md#the-tag-after-the-merge)); the tag starts `release.yml`.
+Every switched repository carries [`tag-on-merge.yml`](../templates/.github/workflows/tag-on-merge.yml) whole. On a push to `main`, or when started by hand, in the environment `release`, it reads the version, refuses one that must not be tagged, and makes the tag `v<version>` as the App `parkviewlab-release` ([`releases.md`](releases.md#the-tag-after-the-merge)); the tag starts `release.yml`.
 
 ## `release.yml`: on `v*` tag push
 

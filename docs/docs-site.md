@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Documentation sites
 
-A public repo may publish its own `docs/` as a small website at `https://parkviewlab.github.io/<repo>/`, built and deployed by GitHub Actions on every push to `main`. `pensa-grex` is the pilot and the reference for the published shape (the address, `main` only, the two failure modes); its site is at <https://parkviewlab.github.io/pensa-grex/>.
+A public repo may publish its own `docs/` as a small website at `https://parkviewlab.github.io/<repo>/`, built from `main` and deployed by GitHub Actions at every release. `pensa-grex` is the pilot and the reference for the published shape (the address, `main` only, the two failure modes); its site is at <https://parkviewlab.github.io/pensa-grex/>.
 
 This is not a [website repo](website.md). A website repo *is* a site (`parkviewlab.ai`), with `live`/`staging` trunks, a custom domain, and no release ceremony. A documentation site is one facility of an ordinary two-trunk code repo, which keeps its `main`/`develop`, its tags, and its release flow unchanged. It adds a workflow, two repository settings and, optionally, an introduction and a page shell under `site/`.
 
@@ -21,11 +21,11 @@ The hand-built pages and their assets live under `site/` in the repo (`site/intr
 
 ## Published from `main` only
 
-This is the decision the rest follows from. The workflow triggers on push to `main` and checks `main` out explicitly (`ref: main`), and the `github-pages` environment's deployment branch policy lists `main` and nothing else (a repository setting, changed once). A `workflow_dispatch` run from another branch therefore cannot publish it.
+This is the decision the rest follows from. The workflow triggers on a `v*` tag and checks `main` out explicitly (`ref: main`), and the `github-pages` environment's deployment policy lists the branch `main`, for a manual run, and the tags `v*`, and nothing else (a repository setting, under Settings, Environments, deployment branches and tags). A `workflow_dispatch` run from another branch therefore cannot publish it.
 
 Because `main` advances only at a release ([`branching.md`](branching.md)), what the site says is what the newest release ships. That is the point: a visitor reading the documentation site is reading the documentation for the version they can download.
 
-The deploy fires on the push to `main`, which is the owner's merge of the release pull request, so the published site is built from the released tree, `CHANGELOG.md` included. In a repo not yet switched, the deploy fires on the release push, and the changelog commit CI makes afterwards carries `[skip ci]` and deploys nothing ([`releases.md`](releases.md#until-a-repository-has-switched)).
+The deploy fires on the release's tag, which `tag-on-merge.yml` makes after the owner's merge of the release pull request, so the published site is built from the released tree, `CHANGELOG.md` included. In a repo not yet switched, it fires on the pushed tag, and the changelog commit CI makes afterwards deploys nothing ([`releases.md`](releases.md#until-a-repository-has-switched)).
 
 The cost is explicit, and worth stating before adopting it:
 
@@ -44,8 +44,8 @@ Four steps, once per repo:
 gh api -X POST repos/ParkviewLab/<repo>/pages -f build_type=workflow
 gh api -X PUT  repos/ParkviewLab/<repo>/pages -f build_type=workflow
 
-# 2. The github-pages environment may deploy from main and nothing else
-#    (Settings → Environments → github-pages → deployment branches: main).
+# 2. The github-pages environment may deploy from the branch main and the tags v*,
+#    and nothing else (Settings → Environments → github-pages → deployment branches and tags).
 
 # 3. Add the workflow (the template below) and, for an introduction, site/intro.html; release.
 
@@ -121,7 +121,7 @@ The workflow checks `dev-tools` out at a released tag into `dev-tools/`, a subfo
 
 ### What it must not do
 
-**Do not make a late tag fatal.** The script takes the newest `v*` tag *reachable from HEAD*, and cannot tell whether that tag is this release's or the previous one, so a run that starts before the tag exists stamps the previous release and publishes successfully. A release makes that case possible, since `tag-on-merge.yml` makes the tag after the push that starts the deploy. The leniency is wanted all the same: a manual re-run must still build, and in a repo not yet switched it sits on the changelog commit rather than on the tagged one. What the script *does* detect is a repository with no `v*` tag at all, which refuses to publish, as a first release's deploy can. The working agent looks at the deploy when it watches the release, and re-runs it (`gh run rerun <run-id>`) once the tag exists.
+**Do not require a tag on `HEAD`.** The script takes the newest `v*` tag *reachable from HEAD*, since a manual run must still build when `main` is ahead of the tag, as on the changelog commit of a repo not yet switched. The deploy starts on the release's tag, so that tag is there to be read. What the script does detect is a repository with no `v*` tag at all, which refuses to publish.
 
 ## The two failure modes from the pilot
 
