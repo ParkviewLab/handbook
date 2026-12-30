@@ -5,12 +5,16 @@ name: Deploy site
 # artifacts. Set the Pages source once: gh api -X PUT repos/<owner>/<repo>/pages
 # -f build_type=workflow. See the handbook's website.md.
 #
-# Triggers: publish (push to live), nightly refresh (generated pages pick up new
-# data, e.g. a releases list), and manual.
+# Triggers: publish (push to live), a release's signal and a nightly refresh
+# (generated pages pick up new data, e.g. a releases list), and manual. GitHub runs
+# repository_dispatch and schedule from the default branch's copy of this file, so
+# live is the repository's default branch.
 
 on:
   push:
     branches: [live]
+  repository_dispatch:
+    types: [release-published]   # sent by a release's site job
   schedule:
     - cron: "17 7 * * *"        # nightly — refresh generated pages
   workflow_dispatch:

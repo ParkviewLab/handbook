@@ -4,8 +4,8 @@ name: Version guard
 # the handbook's releases.md and ci.md).
 #
 # Ordinary mode, for every pull request into `develop` but a back-merge: a feature
-# PR must NOT change the version source-of-truth; the bump happens at release, on
-# `main`. It compares the project's own version with the base's: [project].version
+# PR must NOT change the version source-of-truth; the bump happens at release, on the
+# release branch. It compares the project's own version with the base's: [project].version
 # in pyproject.toml and the top-level version in package.json, as back-merge-check
 # reads them; in Cargo.toml, which back-merge-check does not read,
 # [package].version (or [workspace.package].version, in a workspace); and
@@ -55,7 +55,7 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: |
           fail=0
-          flag() { echo "::error::$1 changed in a feature PR — version bumps happen at release on main, not in feature work (handbook releases.md)."; fail=1; }
+          flag() { echo "::error::$1 changed in a feature PR — version bumps happen at release on the release branch, not in feature work (handbook releases.md)."; fail=1; }
           new_file() { echo "$1 is new in this PR (origin/$BASE has none): a first introduction is not a bump."; }
           # The project's own version in a TOML file: [project].version in
           # pyproject.toml; in Cargo.toml [package].version, or

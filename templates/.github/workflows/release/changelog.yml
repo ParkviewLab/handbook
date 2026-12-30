@@ -1,6 +1,6 @@
 
   # Create the GitHub Release for the tag, its notes the tag's section of
-  # CHANGELOG.md, which is written on develop before the release (the handbook's
+  # CHANGELOG.md, which is written on the release branch (the handbook's
   # releases.md). Runs AFTER the target jobs so the Release page points at
   # artifacts that already exist. It writes nothing to the repository:
   # `contents: write` is for the Release. Idempotent: a re-run, or a Release

@@ -1,0 +1,67 @@
+name: Release tag
+
+# Makes the release's tag on GitHub once the release pull request has merged into
+# main. The tag is made with a token of the App parkviewlab-release, not with
+# GITHUB_TOKEN, so that it starts release.yml. The App's key is held in the
+# environment `release`, which admits the branch main and the tags v*. See the
+# handbook's releases.md ("The tag after the merge").
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v6
+
+      # The repository's one version file, read in `git bump`'s order, as the
+      # release gate reads it.
+      - name: Read the version
+        id: version
+        run: |
+          if [ -f pyproject.toml ]; then
+            FILE=pyproject.toml
+            VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          elif [ -f package.json ]; then
+            FILE=package.json
+            VERSION=$(jq -r .version package.json)
+          elif [ -f VERSION.txt ]; then
+            FILE=VERSION.txt
+            VERSION=$(tr -d '[:space:]' < VERSION.txt)
+          else
+            echo "no version file: expected pyproject.toml, package.json or VERSION.txt"
+            exit 1
+          fi
+          # A tag, once made, is the owner's to remove, so a dev version gets none.
+          case "$VERSION" in
+            *.dev[0-9]*|*-dev[0-9]*)
+              echo "::error::$FILE version '$VERSION' is a dev version: run git bump release on the release branch"; exit 1 ;;
+          esac
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Mint the release App's token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          permission-contents: write
+
+      - name: Make the tag
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"; then
+            # a re-run after the tag was made finds it on this commit
+            EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null || true)
+            [ "$EXISTING" = "$GITHUB_SHA" ] && { echo "tag $TAG is already on $GITHUB_SHA"; exit 0; }
+            exit 1
+          fi

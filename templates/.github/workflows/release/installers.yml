@@ -4,8 +4,8 @@
   # job that creates the GitHub Release attaches them to it. The steps below are
   # electron-builder's; another build may replace them, keeping that contract.
   # The macOS build is signed and notarized with the Apple secrets of the GitHub
-  # environment `release`, which the repository's owner limits to `v*` tags; they
-  # are kept there and in no organisation or repository secret. Without the
+  # environment `release`, which the repository's owner limits to the branch `main`
+  # and the tags `v*`; they are kept there and in no organisation or repository secret. Without the
   # environment, or without its secrets, the macOS leg does not sign.
   installers:
     needs: gate
