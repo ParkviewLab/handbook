@@ -97,7 +97,7 @@ jobs:
   # Create the GitHub Release for the tag, with GitHub's generated notes. A
   # documents repository keeps no CHANGELOG.md, and these notes are its release
   # record: they list every pull request merged since the previous tag with its
-  # link, except the back-merge pull requests, labelled `release-bookkeeping`,
+  # link, except the release and back-merge pull requests, labelled `release-bookkeeping`,
   # which `.github/release.yml` leaves out. Idempotent: a re-run, or a Release
   # already made by hand, finds it and exits 0.
   release:
