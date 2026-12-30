@@ -5,6 +5,18 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Versioning & releases
 
+## The process in short
+
+1. An agent works on a branch and opens a pull request into `develop` ([the working branch](branching.md#working-branch-lifecycle-ephemeral-worktree)).
+2. The pull request is merged once the checks pass, by a person or by an agent that was asked to ([who merges](branching.md#who-merges)).
+3. When a release is wanted, the releaser is given the proposed version and confirms it ([version rules](#version-rules)).
+4. An agent writes the changelog on `develop`, as the last merge ([cutting a release](#cutting-a-release)).
+5. The owner promotes `develop` to `main`, sets the version and pushes the tag ([cutting a release](#cutting-a-release)).
+6. GitHub builds, signs and publishes ([what the release workflow does](#what-the-release-workflow-does)).
+7. The owner runs the back-merge, which closes the release ([the back-merge](#the-releases-last-step-the-back-merge-pull-request)).
+
+Agents write and change workflows, but only an organisation owner changes `main` or `live` or makes a release tag, and the signing keys open only for such a tag ([who may change what](ci.md#who-may-change-what)).
+
 Why a release carries the jobs it does, and why the release comes back to `develop` through a pull request: [`releases-why.md`](releases-why.md) and [`branching-why.md`](branching-why.md) hold the alternatives set aside, the evidence and the dated rulings.
 
 ## The version number has one source of truth
@@ -61,24 +73,41 @@ Source: jonobones's `src/version.ts`.
 
 Releases are tag-driven: pushing a `v*` tag triggers CI, which publishes everything. You never type a version on the `git tag` line: the `dev-tools` helpers derive it from the source-of-truth file (see [`ci.md`](ci.md) for the helpers' home).
 
-```bash
-# in the <repo>-main worktree — the whole release runs from the CLI under one authorisation:
-git pull --ff-only                   # sync main
-git -C ../<repo>-develop pull --ff-only   # sync develop too — see the caution below
-git merge --no-ff develop            # promote develop→main; the merge commit is the release ledger entry
-git bump <patch|minor|major|release|X.Y.Z>   # edits the SoT file, commits "release v<new>"
-git release                          # annotated tag v<new>, derived from the SoT
-git push --follow-tags               # the tag push fires the release workflow
-```
+A release passes through two hands: whoever prepares it, usually an agent, does what reaches `develop`, and an organisation owner, the releaser, does what reaches `main` or makes a tag ([`ci.md`](ci.md#who-may-change-what)). A repository whose release workflow still has a `changelog` job has no step 2 ([Until a repository writes its changelog before the release](#until-a-repository-writes-its-changelog-before-the-release)), and nor has a documents repo, which keeps no changelog.
+
+1. **The preflight and the bump kind.** The preflight runs ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)), the bump kind is proposed, and the releaser confirms it ([Version rules](#version-rules)), which settles the new version, `vX.Y.Z`.
+2. **The changelog pull request** into `develop`, titled `docs(changelog): vX.Y.Z`, is the last merge before the promotion. It changes `CHANGELOG.md` alone:
+
+   ```bash
+   # in a doc-changelog-vX.Y.Z worktree off develop; <dev-tools> is the dev-tools-main worktree
+   git fetch --tags origin
+   uv run --script <dev-tools>/scripts/generate-changelog --mode=prepare --tag vX.Y.Z                       # prints the list
+   uv run --script <dev-tools>/scripts/generate-changelog --mode=prepare --tag vX.Y.Z --highlights <file>   # writes the section
+   git add CHANGELOG.md && git commit -m "docs(changelog): vX.Y.Z" && git push
+   ```
+
+   Whoever prepares the release reads the printed list and writes the Highlights paragraph into `<file>` ([`commits-and-changelogs.md`](commits-and-changelogs.md#changelogmd-format)). The pull request is merged once the checks pass. Where something else merges into `develop` before it does, `develop` is merged into the branch and the command run again, which replaces the section. Where something merges after it, the section is prepared again in a second pull request, whose list also names the first, since a merged pull request is listed whatever it changes.
+3. **The promotion, the bump and the tag**, by the releaser:
+
+   ```bash
+   # in the <repo>-main worktree
+   git pull --ff-only                   # sync main
+   git -C ../<repo>-develop pull --ff-only   # sync develop too (see the caution below)
+   git merge --no-ff develop            # promote develop→main; the merge commit is the release ledger entry
+   git bump <patch|minor|major|release|X.Y.Z>   # edits the SoT file, commits "release v<new>"
+   git release                          # annotated tag v<new>, derived from the SoT
+   git push --follow-tags               # the tag push fires the release workflow
+   ```
+4. **The back-merge**, by the releaser, once the release workflow is green: `git back-merge` ([below](#the-releases-last-step-the-back-merge-pull-request)).
 
 > **Sync `develop` before you promote.** `git merge --no-ff develop` merges the *local* `develop` worktree, not `origin/develop`. After any merge on GitHub (a feature PR, or the previous release's back-merge PR), that local worktree is stale, so the merge quietly promotes and tags a commit that omits the merged work. The `git -C ../<repo>-develop pull --ff-only` line above closes the gap; skip it and you ship the wrong commit. (This is why the layout sets branch upstream tracking at creation; see [`repo-layout.md`](repo-layout.md#creating-the-layout).)
 
 - **`git bump`** bumps the version in the source of truth (`pyproject.toml` / `package.json` / `VERSION.txt`, auto-detected), stages the change (+ lockfile if touched), and commits `release v<new>`. It does not tag. `git bump release` finalizes a dev cycle (drops the `.devN`); see [Development versioning](#development-versioning). A first release is the one case without it: the version file already names the version to ship, with no dev marker (the templates start at `0.1.0`), so after the promotion `git release` alone tags it; `git bump patch` would skip a number and `git bump release` refuses.
 - **`git release`** reads the version back out and makes the annotated tag `v<version>`. It refuses on a dirty tree or an existing tag. It does not push.
-- **Choosing the bump kind:** the releaser reviews the changes since the last release, proposes major / minor / patch with a one-line rationale, and the engineer confirms before `git bump`. The signal is the Conventional Commit types of the pull requests on `develop`'s first-parent line since the last tag (`git log <last tag>..develop --first-parent --oneline`), not every commit in the range, which under merge commits holds the branches' own commits too. Any breaking change → major, any `feat:` → minor, otherwise (`fix:`/`perf:`) → patch. Never bump silently; never infer the kind from past cadence. See [`ai-collaboration.md`](ai-collaboration.md).
+- **Choosing the bump kind:** whoever prepares the release reviews the changes since the last release and proposes major / minor / patch with a one-line rationale, and the releaser confirms before the changelog is written. The signal is the Conventional Commit types of the pull requests on `develop`'s first-parent line since the last tag (`git log <last tag>..develop --first-parent --oneline`), not every commit in the range, which under merge commits holds the branches' own commits too. Any breaking change → major, any `feat:` → minor, otherwise (`fix:`/`perf:`) → patch. Never bump silently; never infer the kind from past cadence. See [`ai-collaboration.md`](ai-collaboration.md).
 - **Docs currency:** a release publishes `main`'s documents, in the tag's tree everywhere and on the docs site where the repo has one ([`docs-site.md`](docs-site.md)). The currency check is part of the preflight ([`agents-and-dispatch.md`](agents-and-dispatch.md)); a stale or wrong statement it finds is fixed on `develop` before the promotion.
 - **Docs-only repos have no Conventional-Commit signal** (every pull request is `docs:`, as in this handbook), so choose the bump by the significance of the change: a whole new convention or section → minor; a clarification, correction, or typo → patch; removing or reversing an established convention → major. (This handbook's v0.4.0 was a minor: it added the dual-license layout.)
-- **`VERSION.txt`-file repos** (no `pyproject`/`package.json`, e.g. this handbook): `git bump`/`git release` are SoT-aware: they detect `VERSION.txt` and bump / tag from it just like a `pyproject` repo, so a `VERSION.txt` repo releases with the same CLI flow, no hand-editing. Its release workflow is decided by its targets, not by the version file ([below](#what-a-release-publishes)); for the documents target it is the documents assembly: the gate, then the GitHub Release, with no artifact and no `changelog` job (see [below](#what-the-release-workflow-does)).
+- **`VERSION.txt`-file repos** (no `pyproject`/`package.json`, e.g. this handbook): `git bump`/`git release` are SoT-aware: they detect `VERSION.txt` and bump / tag from it just like a `pyproject` repo, so a `VERSION.txt` repo releases with the same CLI flow, no hand-editing. Its release workflow is decided by its targets, not by the version file ([below](#what-a-release-publishes)); for the documents target it is the documents assembly: the gate, then the GitHub Release, with no artifact and no changelog (see [below](#what-the-release-workflow-does)).
 
 ### Version rules
 
@@ -89,26 +118,31 @@ git push --follow-tags               # the tag push fires the release workflow
 
 `main` is the release-only surface; `develop` is the integration trunk (see [`branching.md`](branching.md)). The bump+tag happens on `main` because: clean working-branch history (no release mechanics on feature branches), a deliberate "I'm shipping" moment, and the tag is trivially reachable from `origin/main` so the CI gate passes by construction.
 
-Promotion is `develop → main` done from the CLI with `git merge --no-ff develop`, a merge commit, so `git log --first-parent main` is a dated per-release ledger (see [`branching.md`](branching.md)). It is not a reviewed PR, for three reasons that do not depend on the merge method: `main` carries no required checks for a promotion PR to wait for (see [`ci.md`](ci.md#repo-merge-settings)), a promotion PR would add a second wait to every release, and the explicit hand the promotion needs is the release authorisation, which covers it (see [`ai-collaboration.md`](ai-collaboration.md)). What it promotes is `develop`'s tip, every commit of which reached `develop` through a pull request that passed `develop`'s checks, and what it publishes is guarded by the release gate. Pulls use `git pull --ff-only`.
+Promotion is `develop → main` done from the CLI with `git merge --no-ff develop`, a merge commit, so `git log --first-parent main` is a dated per-release ledger (see [`branching.md`](branching.md)). It is not a reviewed PR, for three reasons that do not depend on the merge method: `main` carries no required checks for a promotion PR to wait for (see [`ci.md`](ci.md#repo-merge-settings)), a promotion PR would add a second wait to every release, and the explicit hand the promotion needs is that of the owner who runs it (see [`ci.md`](ci.md#who-may-change-what)). What it promotes is `develop`'s tip, every commit of which reached `develop` through a pull request that passed `develop`'s checks, and what it publishes is guarded by the release gate. Pulls use `git pull --ff-only`.
 
 ### Picking a merged pull request onto the release line
 
 Where a fix that is already merged on `develop` has to ship on its own, without the rest of `develop`, pick the pull request whole onto `main` and release it from there, as a hotfix:
 
 ```bash
-# in the <repo>-main worktree, with <merge> the PR's merge commit on develop:
+# the releaser, in the <repo>-main worktree; <merge> is the PR's merge commit on develop, <dev-tools> the dev-tools-main worktree
 git pull --ff-only             # sync main
 git cherry-pick -m 1 <merge>   # the pull request's whole change, as one commit
-                               # (and a lagging pin's pull request picked the same way, before the bump)
+git fetch --tags origin
+uv run --script <dev-tools>/scripts/generate-changelog --mode=prepare --tag vX.Y.Z                       # prints the list
+uv run --script <dev-tools>/scripts/generate-changelog --mode=prepare --tag vX.Y.Z --highlights <file>   # writes the section
+git add CHANGELOG.md && git commit -m "docs(changelog): vX.Y.Z"
 git bump patch                 # edits the SoT file, commits "release v<new>"
 git release                    # annotated tag v<new>, derived from the SoT
 git push --follow-tags         # the tag push fires the release workflow
 git back-merge                 # the release's last step, as for any release
 ```
 
+A hotfix has no changelog pull request: its section is written on `main`, as a commit of the releaser's before the bump, by the same command.
+
 `-m 1` replays the merge's whole change against its first parent, which is the pull request's change and nothing else (git refuses to pick a merge without it). The pick is a copy of a commit GitHub made, so the changelog recognises it by patch-id and lists that pull request once, by its number, in the release that ships it, and does not list it again when its merge arrives with the next promotion. Picking the branch's commits one by one instead loses that: each is listed under Direct commits, by subject and short hash ([`commits-and-changelogs.md`](commits-and-changelogs.md#how-a-releases-list-is-built)).
 
-The pick takes the place of the promotion, and the rest of the release is the one [above](#cutting-a-release): the bump, the tag, the release workflow and its gate, then the back-merge. The preflight runs before the pick as it runs before a promotion ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)), and two of its findings are dealt with otherwise, because a hotfix is released from `main`, which holds only the last release and what is picked onto it. A pin below its floor is moved by its pull request into `develop`, as before any release, and that pull request is then also picked onto `main` with `git cherry-pick -m 1`, before the hotfix's bump, so that the hotfix's own release, which runs the workflows as `main` holds them, runs the pinned script at or above its floor ([`ci.md`](ci.md#shared-dev-scripts-dev-tools)). A stale document the currency check finds is fixed on `develop` and is not picked: it reaches `main` at the next promotion, since the hotfix republishes the documents the last release already published.
+The pick takes the place of the promotion, and the rest of the release is the one [above](#cutting-a-release): the bump, the tag, the release workflow and its gate, then the back-merge. The preflight runs before the pick as it runs before a promotion ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)), and one of its findings is dealt with otherwise, because a hotfix is released from `main`, which holds only the last release and what is picked onto it: a stale document the currency check finds is fixed on `develop` and is not picked. It reaches `main` at the next promotion, since the hotfix republishes the documents the last release already published.
 
 The back-merge comes through the checked pull request like any other release's ([below](#the-releases-last-step-the-back-merge-pull-request)), and differs in three respects. `git back-merge` recognises the release as picked, since the part of `main` that it brings holds no promotion, so there is no promoted version to compare `develop`'s with. In a code repo it takes the project's version lines from `main`'s release, which the plain merge cannot do, since both trunks have changed them since their merge base, `main` to the hotfix's version and `develop` to its placeholder; the open-cycle commit then follows as for any release, so that after the hotfix `X.Y.(Z+1)`, `develop` reads `X.Y.(Z+2).dev0` (`X.Y.(Z+2)-dev0` where the version lives in `package.json`). And where the merge conflicts elsewhere, as it does where `develop` has changed the picked lines again since the pull request merged, `git back-merge` names the exception, the direct back-merge, and not a pull request bringing `develop` into agreement with `main` ("If the back-merge conflicts", below).
 
@@ -124,7 +158,7 @@ What a repo's release does is decided by what the product publishes, never by it
 | Installers for macOS, Windows or Linux | `installers`: built on each system and attached to the GitHub Release | `installers`: unsigned, kept seven days as workflow artifacts, with no tag and no GitHub Release |
 | Documents | `release`: the GitHub Release with GitHub's generated notes | none |
 
-The release workflow holds the gate, the job of each of the product's targets, and the job that creates the GitHub Release (`changelog`, which writes the notes, or `release` for documents). It carries no job for a target the product does not publish. Each workflow is assembled from the handbook's parts, one part per target, by the recipe in [`ci.md`](ci.md#releaseyml-on-v-tag-push).
+The release workflow holds the gate, the job of each of the product's targets, and the job that creates the GitHub Release (`release`). It carries no job for a target the product does not publish. Each workflow is assembled from the handbook's parts, one part per target, by the recipe in [`ci.md`](ci.md#releaseyml-on-v-tag-push).
 
 Dev builds are for local testing: a dev build is a candidate that CI builds for testing in the lab before its release, not a version for others to use. A repo may have dev builds or not. Where it has them, a dev build publishes the dev counterpart of each of its targets that has one, and nothing else. So a repo that publishes to PyPI publishes its dev builds to TestPyPI, and one that does not publish to PyPI never touches TestPyPI. npm has no dev counterpart, as documents have none: a package is tested locally from the working copy. A dev build that packs the package into a tarball kept as a workflow artifact is added only when a repo needs it.
 
@@ -136,58 +170,54 @@ A Python service may publish only an image, a Python library only to PyPI, a Nod
 
 1. `gate` (every other job `needs: gate`, so a failure ships nothing):
    - tag (minus `v`) equals the version in the repo's one version file, read in `git bump`'s order (`pyproject.toml`, `package.json`, `VERSION.txt`), and that version carries no dev marker: the promotion brings `develop`'s `.devN` placeholder onto `main`, and `git bump release` drops it before the tag,
+   - where the tag's tree holds a `CHANGELOG.md`, it holds a section for the tag, so that a missing section stops the release before anything is published. A documents repo keeps no such file. A repo's first release with a changelog must therefore carry it: without it the gate passes, and the `release` job fails after the targets have published,
    - the tagged commit is reachable from `origin/main` (release tags must come from `main`), and
    - the version is strictly greater than the previous tag (monotonic, see [`ci.md`](ci.md#version-checks)). A shared gate, rather than inline checks in one publish job, means a bad tag can't slip out through the job that didn't check.
 2. The job of each of the repo's publish targets, in parallel:
    - `docker`: build + push to GHCR (`ghcr.io/parkviewlab/<repo>`), multi-arch `linux/amd64,linux/arm64`, tags `{{version}}`, `{{major}}.{{minor}}`, and `latest`.
    - `pypi`: `uv build`, then PyPI trusted publishing (OIDC, `environment: pypi`).
-   - `npm`: npm trusted publishing (OIDC), with an optional scoped-alias publish.
-   - `installers`: electron-builder on a macOS / Windows / Linux matrix, each leg uploading its installers as `installers-<os>`. Whether an app has the Windows leg is decided for each app ([`electron-tooling.md`](electron-tooling.md#packaging-electron-builderyml)).
-3. `changelog` (`needs:` the gate and every target job): checks `dev-tools` out at the commit of its pinned release and runs its `generate-changelog` ([`commits-and-changelogs.md`](commits-and-changelogs.md)). `--mode=generate --reuse-committed` runs against the tag: it reads the release's history and the repo's merged pull requests, lists every pull request the release holds and every commit that reached it without one, leaving out the release's own bookkeeping, and makes the one LLM call. The job then switches to a fresh `origin/main`, runs `--mode=insert`, commits `docs(changelog): v<new> [skip ci]` back to `main`, and creates the GitHub Release from the same body. Where the release builds installers, it downloads them first and attaches them to the Release. It runs after the target jobs, so a failure of the notes never holds back what they publish.
+   - `npm`: npm trusted publishing (OIDC, `environment: npm`), with an optional scoped-alias publish.
+   - `installers`: electron-builder on a macOS / Windows / Linux matrix, each leg uploading its installers as `installers-<os>`, in `environment: release`, where the signing secrets are ([`ci.md`](ci.md#environments-and-secrets)). Whether an app has the Windows leg is decided for each app ([`electron-tooling.md`](electron-tooling.md#packaging-electron-builderyml)).
+3. `release` (`needs:` the gate and every target job): checks the tag out, takes the tag's section out of `CHANGELOG.md`, and creates the GitHub Release with it as its notes. Where the release builds installers, it downloads them first and attaches them. It runs after the target jobs, so that the Release page points at what already exists. It writes nothing to the repo, and a re-run that finds the Release exits 0.
 
-The documents target replaces that last job with `release`, which creates the GitHub Release with GitHub's generated notes (the merged-PR titles since the previous tag, each with its link, except the back-merge pull requests: `git back-merge` labels each one `release-bookkeeping`, and `.github/release.yml` excludes that label, so the release's own bookkeeping is not listed as work). It has no `changelog` job because a documents repo keeps no `CHANGELOG.md` to generate and commit back to `main`: the generated notes are its release record, and they already list what shipped, which is why the PR-title prefix still matters there. For hand-written notes, edit the Release after the workflow has created it (`gh release edit v<new> --notes-file …`). This handbook's own `.github/workflows/release.yml` is the documents assembly, byte for byte.
+For the documents target that last job is the target's own part, which creates the GitHub Release with GitHub's generated notes (the merged-PR titles since the previous tag, each with its link, except the back-merge pull requests: `git back-merge` labels each one `release-bookkeeping`, and `.github/release.yml` excludes that label, so the release's own bookkeeping is not listed as work). A documents repo keeps no `CHANGELOG.md`: the generated notes are its release record, and they already list what shipped, which is why the PR-title prefix still matters there. For hand-written notes, edit the Release after the workflow has created it (`gh release edit v<new> --notes-file …`). This handbook's own `.github/workflows/release.yml` is the documents assembly, byte for byte.
 
 Reference implementations, by target: paper-boxing (image; its three-image matrix is a documented slot), cogrind-workshop (PyPI), smalt-mcp (PyPI and image), jonobones (npm and image), pensa-grex (installers), and this handbook (documents).
 
 ## Re-running a release whose target job failed
 
-When a target job (`docker`, `pypi`, `npm` or `installers`) fails, what it publishes is missing, and the `changelog` job, which needs every target job, does not run. Re-run the failed jobs of the tag's own release workflow run (`gh run rerun <run-id> --failed`), which GitHub allows for 30 days after the run; a re-run runs the tagged commit's workflow file. After those 30 days, or where the fix needs a change to the code or to the workflow, cut a patch release instead. No release workflow carries a manual re-publish trigger, so these are the two ways. A re-run publishes, so it needs the same explicit go-ahead as the release itself ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
+When a target job (`docker`, `pypi`, `npm` or `installers`) fails, what it publishes is missing, and the `release` job, which needs every target job, does not run. Re-run the failed jobs of the tag's own release workflow run (`gh run rerun <run-id> --failed`), which GitHub allows for 30 days after the run; a re-run runs the tagged commit's workflow file. After those 30 days, or where the fix needs a change to the code or to the workflow, cut a patch release instead. No release workflow carries a manual re-publish trigger, so these are the two ways. A re-run publishes, so it needs the same explicit go-ahead as the release itself ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
 
-## Repairing a release whose changelog job failed
+## Repairing a release whose release job failed
 
-When the `changelog` job fails, the gate and the target jobs have already succeeded, so the release is published under its tag, and the tag stays. What is missing depends on the step that failed: after a failure in generating or inserting, nothing has been committed and no Release exists; after a failure in creating the Release, `CHANGELOG.md` has been committed to `main` and only the Release is missing. The back-merge waits for the repair, so that it carries the changelog commit to `develop`. A re-run or a repair writes to `main` and publishes a Release, so it needs the same explicit go-ahead as the release itself ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
+When the `release` job fails, the gate and the target jobs have succeeded: what they publish is out under the tag, the tag stays, and only the GitHub Release is missing. Re-run the failed job (`gh run rerun <run-id> --failed`), which creates the Release, or exits 0 where one exists. A re-run or a repair publishes a Release, so it needs the same explicit go-ahead as the release itself ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
 
-1. A transient failure, such as GitHub's API or the network (the model's call never fails the job): re-run the failed job. A re-run runs the tagged commit's workflow file, and so the same pin. The insert adds no second section for a tag already present, and the generate step, which passes `--reuse-committed`, takes a section already committed to `main` instead of calling the model again, so a re-run after a partial success duplicates nothing and creates the Release from the text in `CHANGELOG.md`.
-2. A defect in the script: repair by hand, with a corrected script from a `dev-tools` worktree, the person's own `gh` login, and `ANTHROPIC_API_KEY` in the environment (without the key the paragraph is the placeholder):
+Where a re-run cannot succeed, as where the fault is in the workflow file at the tag, create the Release by hand and then re-run the failed job, which finds it and ends green; `git back-merge` accepts the run only once it has. GitHub allows a re-run for 30 days.
 
-   ```bash
-   # a full clone of the repo at <clone>, and <repo>-main pulled up to date
-   uv run --script <dev-tools>/scripts/generate-changelog --mode=generate --tag vX.Y.Z --repo <clone>
-   cp <clone>/release-body.md <repo>-main/
-   cd <repo>-main
-   uv run --script <dev-tools>/scripts/generate-changelog --mode=insert --tag vX.Y.Z
-   git add CHANGELOG.md && git commit -m "docs(changelog): vX.Y.Z [skip ci]" && git push
-   gh release create vX.Y.Z --title vX.Y.Z --notes-file release-body.md --verify-tag --target main
-   ```
+```bash
+# in the <repo>-main worktree, at the release
+awk -v head="## [vX.Y.Z]" '/^## / { found = index($0, head) == 1 } found' CHANGELOG.md > <notes>
+gh run download <run-id> --dir <dir>      # where the release builds installers
+gh release create vX.Y.Z --title vX.Y.Z --notes-file <notes> --verify-tag <installer files>
+gh run rerun <run-id> --failed
+```
 
-   Where the tag's section is already on `main`, the insert writes nothing and only the last command is needed. The correction reaches the repos as a `dev-tools` patch release, and the shape of history that caused the defect becomes a new test in `dev-tools`.
-3. A defect in the workflow file, such as a wrong pin or a missing permission: a re-run cannot pick up a fix, because it runs the tagged commit's workflow file. Repair by hand as in 2, with the script at the pin, then fix the workflow on `develop` and check it again at the next release.
-4. Where the release builds installers, they exist only as the run's artifacts: download them with `gh run download <run-id>` and attach them to the Release when it is created, before the run's artifacts expire.
+Where the tag holds no `CHANGELOG.md`, the notes are written by hand. A defect in the workflow file is then fixed on `develop` and checked at the next release.
 
 ## The release's last step: the back-merge pull request
 
-A release leaves `main` with commits `develop` doesn't have: the `release v<new>` bump and, where the release has a `changelog` job, the workflow's `docs(changelog): v<new>` auto-commit, and for a hotfix the picked pull request's commit as well. Bringing them back is mandatory, and it is the release's last step. Without it the tag stays outside `develop`'s ancestry, which the next release's preflight reports as a blocker, and a code repo's `develop` keeps the placeholder of the version just released, which sorts below that release. (After a release made by promotion, the next promotion does not conflict: `develop` has not changed the version line since the last promotion. After a hotfix, in a code repo, it does, since both trunks have changed that line since their merge base.) They come back through a pull request, so that `develop`'s required checks examine what lands there, the version guard among them:
+A release leaves `main` with commits `develop` doesn't have: the `release v<new>` bump and, for a hotfix, the picked pull request's commit and the changelog commit before the bump (in a repo not yet changed over, the workflow's `docs(changelog): v<new>` auto-commit). Bringing them back is mandatory, and it is the release's last step. Without it the tag stays outside `develop`'s ancestry, which the next release's preflight reports as a blocker, and a code repo's `develop` keeps the placeholder of the version just released, which sorts below that release. (After a release made by promotion, the next promotion does not conflict: `develop` has not changed the version line since the last promotion. After a hotfix, in a code repo, it does, since both trunks have changed that line since their merge base.) They come back through a pull request, so that `develop`'s required checks examine what lands there, the version guard among them:
 
 ```bash
-# from any worktree of the repo, after the tag push, under the same release authorisation:
+# the releaser, from any worktree of the repo, after the tag push:
 git back-merge                # the newest release tag vX.Y.Z
 git back-merge v1.2.3         # a named release tag, which must be main's version
 git back-merge --dry-run      # build and check in a temporary worktree; push, open, merge and pull nothing
 ```
 
-`git back-merge` ([`dev-tools`](https://github.com/ParkviewLab/dev-tools)) runs the whole tail as one command. Each of its steps first tests whether it is already done, so a second run after an interruption resumes where the first stopped. In outline:
+`git back-merge` ([`dev-tools`](https://github.com/ParkviewLab/dev-tools)) runs the whole tail as one command. It is the releaser's to run: reading the repo's merge settings needs admin rights on it. Each of its steps first tests whether it is already done, so a second run after an interruption resumes where the first stopped. In outline:
 
-1. **It waits for the release.** Every workflow run of the tagged commit must have concluded, and where the release writes a changelog, `docs(changelog): v<new> [skip ci]` must be on `origin/main`. A release whose only failed job was `changelog` is accepted once the repair [above](#repairing-a-release-whose-changelog-job-failed) is in place (that commit on `main` and a GitHub Release for the tag), so a release repaired by hand is not refused for good.
+1. **It waits for the release.** Every workflow run of the tagged commit must have concluded, and where the release workflow commits the changelog (a repo not yet changed over), `docs(changelog): v<new> [skip ci]` must be on `origin/main`. A release whose only failed job was `changelog` is accepted once the repair [above](#repairing-a-release-whose-changelog-job-failed) is in place (that commit on `main` and a GitHub Release for the tag), so a release repaired by hand is not refused for good. A failed `release` job is accepted once a re-run of it has succeeded.
 2. **It builds the branch** `back-merge-<tag>` in a temporary worktree, from `origin/develop`, with `git merge --no-ff origin/main`. `--no-ff` is required, not merely preferred: where no PR merged during the release, `develop` is an ancestor of `main`, and a plain merge would fast-forward the branch onto `main`'s tip (the `[skip ci]` changelog commit, where the release writes one), leaving it without the merge commit of its own that `back-merge-check` requires. `develop`'s first-parent chain, the per-feature ledger [`branching.md`](branching.md#tracking-when-a-feature-was-added) describes, does not depend on this merge: GitHub's merge of the PR keeps it, as for every PR, with a merge commit whose first parent is `develop`'s tip. A release picked onto `main`, a hotfix ([above](#picking-a-merged-pull-request-onto-the-release-line)), is built otherwise. `git back-merge` counts a release as picked when the stretch of `main`'s first-parent line that the back-merge brings, from the tag down to the first commit `develop` already holds, contains no promotion, that is, no merge whose second parent `develop` holds; a first release that `main` reached without a promotion commit, by a fast-forward, counts as picked too, and its tree is the plain automatic merge. It then makes the merge commit with `git commit-tree`, its parents `origin/develop` and `origin/main`, from the tree that `back-merge-check --merge-tree` gives, so that the command and the check apply one rule. For a hotfix in a code repo, that tree is the automatic merge in which the project's own version lines of `develop` and of the merge base, in the version file and its lockfile, are first set to `main`'s released version, because the plain merge conflicts on them by construction: `main` has moved them to the hotfix's version and `develop` to its placeholder. The check gives that tree only for the version change the release flow makes, a single merge base at a release R and `develop` at R's next-patch placeholder, which R's back-merge opened. In a `VERSION.txt` repo only `main` has changed the version since the merge base, and the tree is the plain automatic merge. The command says so when it builds a picked release's branch.
 3. **In a code repo it opens the next dev cycle** in the same branch, as a second commit `chore: open X.Y.(Z+1).dev0 dev cycle` (the placeholder is `X.Y.(Z+1)-dev0` where the version lives in `package.json`; [Development versioning](#development-versioning)). A `VERSION.txt` repo skips it.
 4. **It verifies its own result** with `back-merge-check`, the same check the version guard runs, and pushes the branch.
@@ -219,7 +249,7 @@ git back-merge --dry-run      # build and check in a temporary worktree; push, o
   ```
 
   `git dev-release --open --direct` writes the next-patch placeholder of the version the merge leaves, `main`'s release version (`X.Y.(Z+2).dev0` after the hotfix `X.Y.(Z+1)`, `X.Y.(Z+2)-dev0` where the version lives in `package.json`), commits it as the open-cycle commit, and pushes `develop`, so that the one push carries the merge and the open cycle together. `--direct` is accepted only with `--open`, and without it `--open` still refuses in a repo that has switched. A `VERSION.txt` repo skips the open cycle and `git dev-release` refuses there, so the merge is pushed on its own (`git push origin develop`).
-- **Prevention:** while a release is in progress, from the promotion (for a hotfix, from the pick) to the back-merge PR's merge, no pull request that edits `CHANGELOG.md` is merged into `develop`. That file is where the release's own commit lands, so a merge there during the window is the one conflict a release made by promotion can still produce; a hotfix can also conflict wherever `develop` has changed the picked lines again since the pull request merged.
+- **Prevention:** while a hotfix is in progress, from the pick to the back-merge PR's merge, no pull request that edits `CHANGELOG.md` is merged into `develop`, since the hotfix's section reaches `develop` with the back-merge; a hotfix can also conflict wherever `develop` has changed the picked lines again since the pull request merged. In a repo not yet changed over, the rule holds for every release, from the promotion, since its workflow commits that file on `main`.
 
 An error of the check itself, such as a git too old for `git merge-tree --merge-base` (older than 2.40), is reported as an error and names no repair. The go-ahead that the two direct pushes above need, the repair's and the exception's, is set out in [`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization).
 
@@ -247,6 +277,35 @@ cd ../<repo>-develop && git dev-release --open
 A branch whose pull request was squash-merged before its repository's switch is verified from that pull request rather than by the ancestry test ([`branching.md`](branching.md#remove-the-worktree-and-delete-the-branch)). A repository whose version will live in `Cargo.toml`, as pensa-forma's will (its `develop` has no version file yet), switches when its first release is prepared: the version guard reads `Cargo.toml`, but `back-merge-check` and dev-tools' `_sot.sh`, from which `git back-merge` reads the version and writes the open cycle, do not.
 
 This section goes at the first handbook release after every repository that runs the version guard, yucca-basing apart, has switched.
+
+## Until a repository writes its changelog before the release
+
+A repo changes over by a pull request into `develop` that brings the `release.yml` reassembled from the handbook's parts ([`ci.md`](ci.md#releaseyml-on-v-tag-push)). Its next release is the first by the way above, the promotion taking the new workflow to `main`; a hotfix made before that promotion runs the workflow `main` holds, and so releases the old way. With the change, the owner sets up the environments and puts the signing secrets into `release` ([`ci.md`](ci.md#environments-and-secrets)), and npm's trusted publisher is given the environment `npm`. The organisation's copies of the signing secrets are removed once every repo that signs has changed over, since an old workflow reads them there. A documents repo's reassembly changes its gate alone.
+
+Until then the repo's old workflow applies, and there is no changelog pull request. Its `changelog` job, which needs the gate and every target job, checks dev-tools out at its pinned release, writes the section with `generate-changelog`, commits `docs(changelog): v<new> [skip ci]` to `main` and creates the GitHub Release; `git back-merge` waits for that commit. That job changes `main` under the workflow's own account, which is why `main` is not yet under the organisation's ruleset ([`ci.md`](ci.md#who-may-change-what)). The job's pin follows the floor policy ([`ci.md`](ci.md#shared-dev-scripts-dev-tools)): one below its floor is moved by its pull request into `develop` before the promotion, and before a hotfix that pull request is also picked onto `main` with `git cherry-pick -m 1`, before the bump, since the hotfix's release runs the workflows as `main` holds them.
+
+### Repairing a release whose changelog job failed
+
+When the `changelog` job fails, the gate and the target jobs have already succeeded, so the release is published under its tag, and the tag stays. What is missing depends on the step that failed: after a failure in generating or inserting, nothing has been committed and no Release exists; after a failure in creating the Release, `CHANGELOG.md` has been committed to `main` and only the Release is missing. The back-merge waits for the repair, so that it carries the changelog commit to `develop`. A re-run or a repair writes to `main` and publishes a Release, so it is the releaser's, and needs the same explicit go-ahead as the release itself ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
+
+1. A transient failure, such as GitHub's API or the network (the model's call never fails the job): re-run the failed job. A re-run runs the tagged commit's workflow file, and so the same pin. The insert adds no second section for a tag already present, and the generate step, which passes `--reuse-committed`, takes a section already committed to `main` instead of calling the model again, so a re-run after a partial success duplicates nothing and creates the Release from the text in `CHANGELOG.md`.
+2. A defect in the script: repair by hand, with a corrected script from a `dev-tools` worktree, the person's own `gh` login, and `ANTHROPIC_API_KEY` in the environment (without the key the paragraph is the placeholder):
+
+   ```bash
+   # a full clone of the repo at <clone>, and <repo>-main pulled up to date
+   uv run --script <dev-tools>/scripts/generate-changelog --mode=generate --tag vX.Y.Z --repo <clone>
+   cp <clone>/release-body.md <repo>-main/
+   cd <repo>-main
+   uv run --script <dev-tools>/scripts/generate-changelog --mode=insert --tag vX.Y.Z
+   git add CHANGELOG.md && git commit -m "docs(changelog): vX.Y.Z [skip ci]" && git push
+   gh release create vX.Y.Z --title vX.Y.Z --notes-file release-body.md --verify-tag --target main
+   ```
+
+   Where the tag's section is already on `main`, the insert writes nothing and only the last command is needed. The correction reaches the repos as a `dev-tools` patch release, and the shape of history that caused the defect becomes a new test in `dev-tools`.
+3. A defect in the workflow file, such as a wrong pin or a missing permission: a re-run cannot pick up a fix, because it runs the tagged commit's workflow file. Repair by hand as in 2, with the script at the pin, then fix the workflow on `develop` and check it again at the next release.
+4. Where the release builds installers, they exist only as the run's artifacts: download them with `gh run download <run-id>` and attach them to the Release when it is created, before the run's artifacts expire.
+
+This section goes at the first handbook release after every repository has changed over.
 
 ## Development versioning
 

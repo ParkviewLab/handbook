@@ -19,6 +19,10 @@ On 2026-12-09 Luxprax, already public, was found to name the lab's server in its
 
 Rewriting Luxprax's history to remove the names was set aside: it would force-push both trunks, move every release tag and require every clone to be made again, and GitHub keeps the original commits of each merged pull request regardless. The owner ruled that the history stays as it is and the rule applies from then on.
 
+## 2026-12-29: an agent's part in a release ends at `develop`
+
+Agents work under an account of their own with the role Write, which changes neither `main` nor a tag ([`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main)). So a release ask authorises the preflight, the proposed bump and the changelog pull request, and the owner runs the rest. A feature pull request's merge still needs an explicit ask, whoever makes it.
+
 ## Record
 
 | Date | Decision | Ground |
@@ -27,3 +31,4 @@ Rewriting Luxprax's history to remove the names was set aside: it would force-pu
 | 2026-12-06 | A name found in a public repository's history is shown to the owner, who decides; history is not rewritten by default | Koinographa's older mentions were judged acceptable as they stood |
 | 2026-12-09 | A product needing a lab value ships without it, and the lab's private workstation set-up supplies it | Luxprax had shipped the lab server's address as a setting's first value |
 | 2026-12-09 | The rule is stated in the contract | It had lived only in one agent's notes, and Luxprax's sessions had not had it |
+| 2026-12-29 | An agent's part in a release | It ends at `develop`: the changelog pull request; `main` and tags are an owner's |

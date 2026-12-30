@@ -80,6 +80,18 @@ The review's three quarters of an hour were 21 minutes of review, five lenses ru
 
 The migration's three quarters of an hour cost 43 agents over eleven repositories, and one more run for jonobones. Almost every finding the auditor raised in them was no defect. That measurement is the evidence behind the later proposal to make dispatch an escalation rather than the floor, and to turn cross-repo propagation into a tool.
 
+## 2026-12-29: the changelog is written before the release, and only an owner changes `main`
+
+Only an organisation owner may change `main` or make a `v*` tag; the organisation's rulesets hold this, and `main` joins them once every repository's release workflow has changed over. The `changelog` job pushes to `main` under the workflow's own account and would be refused. Exempting that account was set aside: whoever can push a branch can write a workflow that uses it, so the exemption would reopen `main`. So the section is written on `develop`, by pull request, as the last merge before the promotion, and the release job reads it from the tag and writes nothing to the repository. Whoever prepares the release writes the Highlights paragraph, so the release holds no model key. A hotfix's section is a commit of the releaser's on `main`, by the same command, since nothing from `develop` but the picked pull request ships in it.
+
+The gate refuses a tag whose `CHANGELOG.md` lacks the tag's section, so that a forgotten section stops the release before anything is published rather than after. It is keyed on the file, since the gate is one part and documents repositories keep none.
+
+The signing secrets move from the organisation to an environment `release` limited to `v*` tags, and npm's publish takes an environment `npm`: a workflow on any branch can read an organisation secret, whereas a secret in an environment limited to `v*` tags is read only by a run at such a tag, which only an owner can make.
+
+Agents work under an account of their own with the role Write: they push branches, open pull requests, write workflows and may merge into `develop`. `git back-merge` needs admin rights to read the merge settings, so it stays with the releaser.
+
+The costs: a pull request merged after the changelog's needs the section prepared again, and the list then names the changelog's own pull request; a repository's first release with a changelog must carry the file; and the release takes an owner at the keyboard.
+
 ## Decision record
 
 | Date | Decision | Ruling |
@@ -95,3 +107,5 @@ The migration's three quarters of an hour cost 43 agents over eleven repositorie
 | 2026-09-18 | The order against the builds in flight (T8) | This fix first, the other plans amended to it; the changelog build's untouched files start at once |
 | 2026-09-18 | The dev gate and installers (T9) | Ruled for the real-merges build (its decision 5): one dev gate for every target, the installers part writing the computed dev version into the version file in its workspace as the registry parts will, nothing committed, and `git dev-release` keyed on its declared input alone. Until that build lands, the dev parts read the version file that `git dev-release` commits and pushes to `develop` |
 | 2026-09-18 | The installers' dev counterpart (T10) | Unsigned installers kept seven days as workflow artifacts, with no tag and no GitHub Release; a pre-release set aside |
+| 2026-12-29 | Where the changelog is written | On `develop`, by pull request, before the promotion; exempting the workflow's account on `main` set aside |
+| 2026-12-29 | Where the signing secrets are kept | In the environment `release`, limited to `v*` tags, not as organisation secrets |

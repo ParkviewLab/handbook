@@ -39,7 +39,7 @@ Website repos name their two trunks for what they *are*, not the generic `main`/
 
 **Every change reaches `staging` by a pull request** from a prefixed working branch (`feature-`/`doc-`/…), as in a code repo ([`branching.md`](branching.md)); nothing is pushed to `staging` directly, a typo's fix included ([CI](#ci)).
 
-**Publishing is one step: promote `staging` → `live`.** That promotion *is* the "release", and it triggers the deploy:
+**Publishing is one step: promote `staging` → `live`.** That promotion *is* the "release", and it triggers the deploy. Only an organisation owner changes `live` ([`ci.md`](ci.md#who-may-change-what)):
 
 ```bash
 # in the <repo>-live worktree, when staging is reviewed and ready:
@@ -124,7 +124,7 @@ echo | openssl s_client -connect www.<domain>:443 -servername www.<domain> 2>/de
 
 Only `reuse` ([`ci.md`](ci.md)): REUSE/SPDX compliance, the one check that applies to any repo. Use the website variant ([`templates/.github/workflows/reuse-website.yml`](../templates/.github/workflows/reuse-website.yml)), identical to `reuse.yml` but triggering on `[live, staging]`. No `test.yml`, `version-guard.yml`, `license-check.yml`, or `release.yml`.
 
-**Branch protection:** `staging` requires the `reuse` check on an up-to-date branch, and binds administrators as `develop` does ([`ci.md`](ci.md#required-checks-before-merge)); `live` is protected against force pushes and deletion and nothing more, so the one-step promote stays a push. The merge settings are a code repo's ([`ci.md`](ci.md#repo-merge-settings)).
+**Branch protection:** `staging` requires the `reuse` check on an up-to-date branch, and binds administrators as `develop` does ([`ci.md`](ci.md#required-checks-before-merge)); `live`'s branch protection blocks force pushes and deletion and nothing more, so the one-step promote stays a push, and the organisation's ruleset keeps that push to the owners ([`ci.md`](ci.md#who-may-change-what)). The merge settings are a code repo's ([`ci.md`](ci.md#repo-merge-settings)).
 
 ## Licensing
 

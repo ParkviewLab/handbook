@@ -40,12 +40,12 @@ The master sequence for bootstrapping a new ParkviewLab repo into every conventi
 
 ## 4. Changelog & CI
 
-- [ ] Nothing to copy for the changelog: the release's `changelog` job runs dev-tools' `generate-changelog` at a pinned release. See [`commits-and-changelogs.md`](commits-and-changelogs.md).
-- [ ] Workflows from [`templates/.github/workflows/`](../templates/.github/workflows/): `reuse.yml` + `version-guard.yml` (every repo); the test workflow of the repo's stack (`test.yml`, or `test-node.yml` / `test-electron.yml`; a Tauri app writes its own `test.yml`, with no template); `license-check.yml` where the repo's license requires it; `release.yml`, assembled from the parts of the repo's targets, and optionally `dev-release.yml`, assembled from their dev parts. A documents repo has no dev workflow and no `changelog` job, and it adds `.github/release.yml` from [`templates/.github/release.yml`](../templates/.github/release.yml), which keeps the back-merge PRs out of its generated notes; it has a test workflow only where it ships code, as dev-tools does for its scripts. Pin actions exactly; GHCR tags include `latest`. See [`ci.md`](ci.md#releaseyml-on-v-tag-push).
+- [ ] Nothing to copy for the changelog: each release's section is written on `develop` before it, with dev-tools' `generate-changelog`, so a repo's first release carries a `CHANGELOG.md`. A documents repo keeps none. See [`commits-and-changelogs.md`](commits-and-changelogs.md).
+- [ ] Workflows from [`templates/.github/workflows/`](../templates/.github/workflows/): `reuse.yml` + `version-guard.yml` (every repo); the test workflow of the repo's stack (`test.yml`, or `test-node.yml` / `test-electron.yml`; a Tauri app writes its own `test.yml`, with no template); `license-check.yml` where the repo's license requires it; `release.yml`, assembled from the parts of the repo's targets, and optionally `dev-release.yml`, assembled from their dev parts. A documents repo has no dev workflow and no changelog, and it adds `.github/release.yml` from [`templates/.github/release.yml`](../templates/.github/release.yml), which keeps the back-merge PRs out of its generated notes; it has a test workflow only where it ships code, as dev-tools does for its scripts. Pin actions exactly; GHCR tags include `latest`. See [`ci.md`](ci.md#releaseyml-on-v-tag-push).
 - [ ] **Branch protection on `develop`:** mark the workflow checks as required status checks, strict (so the merge button waits for green, on a branch up to date with `develop`). Nothing in the release flow needs a way round them (the promotion pushes `main`, and the back-merge arrives by a pull request), so bind administrators (`enforce_admins`) too, at once. See [`ci.md`](ci.md#required-checks-before-merge).
-- [ ] **Branch protection on `main`:** block force pushes and deletions, nothing else (no required checks or reviews: the release flow pushes directly). See [`ci.md`](ci.md#repo-merge-settings).
-- [ ] Confirm the org `ANTHROPIC_API_KEY` secret is inherited.
-- [ ] Configure one trusted publisher per registry target: PyPI (workflow `release.yml`, environment `pypi`) and, where the repo has dev builds, TestPyPI (`dev-release.yml`, `testpypi`); npm (`release.yml`). The image, installers and documents targets need none.
+- [ ] **Branch protection on `main`:** block force pushes and deletions, nothing else (no required checks or reviews: the release flow pushes directly). See [`ci.md`](ci.md#repo-merge-settings). Who may change `main` and make a `v*` tag is the organisation's rulesets; a repo outside the organisation carries the same rules as its own ([`ci.md`](ci.md#who-may-change-what)).
+- [ ] The owner sets the environments the targets need, once ([`ci.md`](ci.md#environments-and-secrets)): `release` limited to tags `v*`, holding the signing secrets, where the product is signed; `pypi` and `npm` limited to tags `v*`; `testpypi` limited to `develop`.
+- [ ] Configure one trusted publisher per registry target: PyPI (workflow `release.yml`, environment `pypi`) and, where the repo has dev builds, TestPyPI (`dev-release.yml`, `testpypi`); npm (`release.yml`, environment `npm`). The image, installers and documents targets need none.
 
 ## 5. Licensing
 
@@ -68,6 +68,7 @@ The master sequence for bootstrapping a new ParkviewLab repo into every conventi
 
 ## 8. First release
 
+- [ ] Except in a documents repo, the changelog pull request into `develop`, which creates `CHANGELOG.md` with the first release's section ([`releases.md`](releases.md#cutting-a-release)). The steps after it are an organisation owner's.
 - [ ] In the `<repo>-main` worktree, sync both trunks and promote: `git pull --ff-only`, `git -C ../<repo>-develop pull --ff-only`, `git merge --no-ff develop`.
 - [ ] `git release` → `git push --follow-tags`. No `git bump` at a first release; see [`releases.md`](releases.md#cutting-a-release).
 - [ ] `gh run watch` until the whole workflow, including the job that creates the Release, is green.
