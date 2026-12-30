@@ -1,7 +1,8 @@
 name: Version guard
 
-# The one required context `no-version-change`, in one job with two modes (see
-# the handbook's releases.md and ci.md).
+# Two jobs, one for each base branch (see the handbook's releases.md and ci.md):
+# the required context `no-version-change`, in one job with two modes, for a pull
+# request into `develop`, and `release-version` for one into `main`.
 #
 # Ordinary mode, for every pull request into `develop` but a back-merge: a feature
 # PR must NOT change the version source-of-truth; the bump happens at release, on the

@@ -68,8 +68,9 @@ The master sequence for bootstrapping a new ParkviewLab repo into every conventi
 
 ## 8. First release
 
-- [ ] Confirm the version the file already names (no `git bump` at a first release; the templates start at `0.1.0`), and cut `release-vX.Y.Z` from `develop` ([`releases.md`](releases.md#cutting-a-release)).
-- [ ] On it, run the preflight and, except in a documents repo, prepare `CHANGELOG.md` with the first release's section; open the pull request into `main`.
+- [ ] Run the preflight on `develop` and correct there, by ordinary pull requests, what it finds ([`releases.md`](releases.md#cutting-a-release)).
+- [ ] Confirm the version the file already names (no `git bump` at a first release; the templates start at `0.1.0`), and cut `release-vX.Y.Z` from `develop`.
+- [ ] On the release branch, except in a documents repo, prepare `CHANGELOG.md` with the first release's section; open the pull request into `main`.
 - [ ] The reviewer marks it and the owner merges it; `tag-on-merge.yml` makes the tag.
 - [ ] `gh run watch` until the whole release workflow, including the job that creates the Release, is green.
 - [ ] `git back-merge`: it opens the back-merge PR from `back-merge-<tag>`, waits for `develop`'s required checks and merges it, then fast-forwards the `develop` worktree and lists the open working branches to bring up to date. See [`releases.md`](releases.md#the-releases-last-step-the-back-merge-pull-request).
