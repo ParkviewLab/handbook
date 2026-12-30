@@ -21,7 +21,7 @@ Start with [`docs/northstar.md`](docs/northstar.md) (or the designed [`docs/nort
 | [branching-why.md](docs/branching-why.md) | Why the branching and merge model is what it is: the measurement, the alternatives set aside, and the dated rulings |
 | [commits-and-changelogs.md](docs/commits-and-changelogs.md) | Conventional Commits, dev-tools' `generate-changelog` and the list it builds from merged pull requests, the LLM-Highlights changelog |
 | [commits-and-changelogs-why.md](docs/commits-and-changelogs-why.md) | Why the changelog is generated as it is: the measurement, the alternatives set aside, and the dated rulings |
-| [releases.md](docs/releases.md) | What a release publishes, version single-source-of-truth, `git bump`/`git release`, the gate, the back-merge pull request |
+| [releases.md](docs/releases.md) | The release pull request and the reviewer, what a release publishes, version single-source-of-truth, the gate, the back-merge |
 | [releases-why.md](docs/releases-why.md) | Why a release carries the jobs it does: the ruling, the alternatives set aside, and the dated decisions |
 | [python-tooling.md](docs/python-tooling.md) | uv + ruff + ty + hatchling, the `pyproject.toml` shape |
 | [node-tooling.md](docs/node-tooling.md) | npm + TypeScript + ESLint + Vitest, the `package.json` shape |

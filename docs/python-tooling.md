@@ -85,4 +85,4 @@ uv run ty check                           # type-check
 uv run pytest -m "not network and not integration" -q   # the CI test subset
 ```
 
-The `version`/release commands (`git bump`, `git release`) are in [`releases.md`](releases.md). Most repos are MCP servers; their structure is in [`mcp-server-conventions.md`](mcp-server-conventions.md).
+The version and release commands (`git bump`) are in [`releases.md`](releases.md). Most repos are MCP servers; their structure is in [`mcp-server-conventions.md`](mcp-server-conventions.md).

@@ -28,7 +28,7 @@ The stack decides those two. What the app publishes is decided by its targets ([
 
 ## Repo layout: the app lives at the repo root
 
-`package.json` + `src/{main,preload,renderer}` + `electron.vite.config.js` + `electron-builder.yml` sit at the repo root, not in an `app/` subdirectory. That keeps `package.json` the root-level version source-of-truth, so `git bump` / `git release`, `version-guard.yml`, and `reuse` all work with no special-casing (an app-in-a-subdir would need a SoT-path shim). `src/main/index.js` reads `../../package.json` for its version.
+`package.json` + `src/{main,preload,renderer}` + `electron.vite.config.js` + `electron-builder.yml` sit at the repo root, not in an `app/` subdirectory. That keeps `package.json` the root-level version source-of-truth, so `git bump`, `version-guard.yml`, and `reuse` all work with no special-casing (an app-in-a-subdir would need a SoT-path shim). `src/main/index.js` reads `../../package.json` for its version.
 
 ## Packaging: `electron-builder.yml`
 
@@ -46,7 +46,7 @@ Copy [`templates/electron-builder.yml`](../templates/electron-builder.yml); set 
 - **CI:** [`test-electron.yml`](../templates/.github/workflows/test-electron.yml): `npm ci` · `npm run lint` · `npm run build` (the electron-vite build is the smoke test). Add `typecheck` / `test` steps if the app adopts TS / Vitest. `reuse.yml` + `version-guard.yml` apply unchanged.
 - **Release:** `release.yml`, assembled with the `installers` part (see [`ci.md`](ci.md#releaseyml-on-v-tag-push)): on a `v*` tag, the gate (tag == `package.json` version, reachable from `main`, strictly greater than the previous tag), then the `installers` job, a build matrix of macOS, Linux and, where the app builds for it, Windows (electron-vite + electron-builder), then the `release` job, which creates the GitHub Release from the tag's section of `CHANGELOG.md` with the installers attached. An app that publishes no image has no `docker` job, having no image target.
 - **Dev build:** `dev-release.yml`, assembled with the dev `installers` part: `workflow_dispatch` from `develop` with the `kind` input → the same matrix → unsigned installers as 7-day workflow artifacts. It creates no `v*` tag and no Release (so the real release gate is untouched), and it publishes to no registry: the installers target's dev counterpart is a build to test in the lab. The dev gate computes `X.Y.Z-devN` from the newest release tag, the kind and the run, and the installers job writes it into `package.json` in its own workspace before building, so the installers are stamped as a dev build, `develop` gains no commit, and no build can be stamped identically to a real release ([`releases.md`](releases.md#development-versioning)).
-- The changelog is the same as everywhere else: written on `develop` before the release with dev-tools' shared `generate-changelog`, and nothing is copied into the repo (see [`commits-and-changelogs.md`](commits-and-changelogs.md)).
+- The changelog is the same as everywhere else: written on the release branch with dev-tools' shared `generate-changelog`, and nothing is copied into the repo (see [`commits-and-changelogs.md`](commits-and-changelogs.md)).
 
 ### macOS signing needs electron-builder 26.16.1 or newer
 
@@ -95,4 +95,4 @@ npm run build          # electron-vite build -> out/  (CI smoke test)
 npm run build:dist     # build + package installers locally (-> dist/)
 ```
 
-Version/release commands (`git bump`, `git release`) are in [`releases.md`](releases.md).
+The version and release commands (`git bump`) are in [`releases.md`](releases.md).
