@@ -42,4 +42,4 @@ State each stage's model and effort when starting the workflow, and verify its r
 
 ## 5. In every structure
 
-Verify each result, and handle a specification changed mid-run or a usage limit, as the dispatch rule states. Report to the user what ran where, with each dispatch's model, effort and advisor and the PR links; state what was verified and how; say plainly what was skipped or left undone. A merge into `develop` follows the handbook's `docs/branching.md`, "Who merges"; `main` and release tags are an organisation owner's.
+Verify each result, and handle a specification changed mid-run or a usage limit, as the dispatch rule states. Report to the user what ran where, with each dispatch's model, effort and advisor and the PR links; state what was verified and how; say plainly what was skipped or left undone. A merge into `develop` follows the handbook's `docs/branching.md`, "Who merges"; `main` changes only by the owner's merge, and a tag is made only by GitHub's release step.
