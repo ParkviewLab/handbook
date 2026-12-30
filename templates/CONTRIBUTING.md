@@ -7,7 +7,7 @@ This repo follows the ParkviewLab conventions. The essentials:
 ## Branch & PR flow
 
 - Branch off `develop` into an ephemeral worktree named with a prefix: `feature-`, `bug-`/`fix-`, `doc-`, `test-`, `ops-`, `ci-`, `build-`, `release-` (hyphen, not slash). See the handbook's `branching.md`.
-- Open a PR into `develop`. The repo is merge-commit only, so the merge button can only make a merge commit; merging is the maintainer's decision.
+- Open a PR into `develop`. The repo is merge-commit only, so the merge button can only make a merge commit; who merges it is in the handbook's `branching.md`, "Who merges".
 - A release starts with a pull request into `develop` that writes its section of `CHANGELOG.md`. It is then cut from `main` via the CLI (`git merge --no-ff develop`, then bump + tag), not a PR, by an organisation owner, and ends with the back-merge pull request from `back-merge-<tag>`, which `git back-merge` opens, checks and merges. See the handbook's `releases.md`.
 
 ## Commit / PR-title convention (this is what the changelog reads)
@@ -51,4 +51,4 @@ The version lives in `pyproject.toml` only; never hard-code it elsewhere, and ne
 
 ## AI contributors
 
-If the repo has a `docs/northstar.md`, read it first; and follow the behavioural contract in the handbook's `ai-collaboration.md` (notably: merging a feature pull request needs the user's ask, only an organisation owner changes `main` or makes a release tag, and a release needs an explicit, per-release go-ahead). The northstar leads: a change that alters intent amends it in the same PR, and an unintended disagreement between it and the code is a defect in the code.
+If the repo has a `docs/northstar.md`, read it first; and follow the behavioural contract in the handbook's `ai-collaboration.md` (notably: an agent under a person's account merges only on that person's word, only an organisation owner changes `main` or makes a release tag, and a release needs an explicit, per-release go-ahead). The northstar leads: a change that alters intent amends it in the same PR, and an unintended disagreement between it and the code is a defect in the code.

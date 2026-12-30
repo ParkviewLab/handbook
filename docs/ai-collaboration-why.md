@@ -21,7 +21,7 @@ Rewriting Luxprax's history to remove the names was set aside: it would force-pu
 
 ## 2026-12-29: an agent's part in a release ends at `develop`
 
-Agents work under an account of their own with the role Write, which changes neither `main` nor a tag ([`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main)). So a release ask authorises the preflight, the proposed bump and the changelog pull request, and the owner runs the rest. A feature pull request's merge still needs an explicit ask, whoever makes it.
+Agents work under an account of their own with the role Write, which changes neither `main` nor a tag ([`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main)). So a release ask authorises the preflight, the proposed bump and the changelog pull request, and the owner runs the rest. The owner settled that an agent under that account merges into `develop` once the checks pass, with no ask; an agent under a person's account still needs that person's word, since it acts with their rights.
 
 ## Record
 

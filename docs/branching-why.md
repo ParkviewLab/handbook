@@ -197,7 +197,7 @@ A repository's copy of the guard takes the change at its next alignment with the
 
 ## 2026-12-29: who may change `main`, and who may merge
 
-Only an organisation owner changes `main` or `live`; agents, under an account of their own, may merge into `develop` when asked. The grounds are in [`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main). The promotion stays a push from the command line, not a pull request, made by the owner, whom the rulesets let through.
+Only an organisation owner changes `main` or `live`; agents, under an account of their own, merge into `develop` once the checks pass, without being asked, as the owner settled. An agent under a person's account needs that person's word. The grounds are in [`releases-why.md`](releases-why.md#2026-12-29-the-changelog-is-written-before-the-release-and-only-an-owner-changes-main). The promotion stays a push from the command line, not a pull request, made by the owner, whom the rulesets let through.
 
 ## Decision record
 
@@ -234,4 +234,4 @@ Only an organisation owner changes `main` or `live`; agents, under an account of
 | 2026-09-27 | When administrators are bound on `develop` | At once, in every repository whose `develop` is protected, and in a new repository as soon as its `develop` is protected, after an agent's direct push landed without the required checks; `pvl-dotview`'s `develop` protected and bound; an unswitched repository's direct pushes then need `enforce_admins` switched off and on again; waiting for the first back-merge pull request set aside |
 | 2026-09-28 | The repair where `develop`'s version cannot be read, after a hotfix | An ordinary pull request into `develop` that fixes the file, then `git back-merge` again; the exception not used |
 | 2026-09-29 | The guard and that repair | The ordinary mode passes a pull request that makes an unreadable base version readable, whether the base's file cannot be parsed or holds no static version; restoring the exception set aside |
-| 2026-12-29 | Who may change `main` and `live`, and who may merge | Organisation owners alone change them; agents may merge into `develop` when asked |
+| 2026-12-29 | Who may change `main` and `live`, and who may merge | Organisation owners alone change them; agents under their own account merge into `develop` once the checks pass |

@@ -18,7 +18,11 @@ Two rulesets of the organisation, each bypassed by the organisation's owners alo
 | `release tags: owner only` | tags `v*` | creation, update, deletion, force push |
 | `published branches: owner only` | `live`, and `main` once every repository's release workflow has changed over ([`releases.md`](releases.md#until-a-repository-writes-its-changelog-before-the-release)) | changing the branch |
 
-Agents work under an account of their own with the role Write: they push branches, open pull requests and may merge into `develop`; they do not change `main` or make a tag. Workflows are theirs to write and change. A repository outside the organisation carries the same rules as its own rulesets. Whether a given merge is wanted is the behavioural contract's matter ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)).
+Agents work under an account of their own with the role Write: they push branches, open pull requests and merge into `develop` once the checks pass; they do not change `main` or make a tag. Workflows are theirs to write and change. An agent working under a person's account merges only on that person's word ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)). A repository outside the organisation carries the same rules as its own rulesets.
+
+Until every repository has changed over ([`releases.md`](releases.md#until-a-repository-writes-its-changelog-before-the-release)), the organisation's ruleset does not cover `main`. A repository that has not changed over also has its release workflow commit the changelog to `main` under the workflow's own account, and signs with the organisation's secrets. A documents repository keeps no changelog and signs nothing, so its release uses no environment.
+
+What Write can still publish without a tag: a workflow on any branch can push a container image to the repository's GHCR package under any image tag, so a server names each image by version and digest. A registry reached by trusted publishing is kept by the publisher instead: every one, on PyPI, TestPyPI and npm, a scoped alias's included, names its environment.
 
 ## Required checks before merge
 
@@ -65,9 +69,9 @@ gh api -X PATCH repos/<owner>/<repo> \
 - **Merge-commit only** means a PR's merge button can only make a merge commit: no one can pick the wrong method for any PR into `develop`, the release's back-merge PR included (see [`branching.md`](branching.md#who-merges)). GitHub sets the allowed methods for the whole repo, or by a ruleset for the branches merged *into*, never by a PR's head branch, so leaving squash enabled beside merge commits would offer the squash button on the back-merge PR, where a squash severs `develop` from the release, leaving the tag outside `develop`'s ancestry and, in a code repo, the next promotion in conflict on the version line.
 - **`merge_commit_title=PR_TITLE` decides the title the changelog lists.** GitHub's default, `MERGE_MESSAGE`, titles every merge `Merge pull request #N from <branch>`, which carries no Conventional Commit type; `PR_TITLE` titles it `<PR title> (#N)`. `merge_commit_message=PR_BODY` puts the PR's description into the commit, so it is kept in the repo and not only on GitHub, and a `BREAKING CHANGE:` footer written there travels with it ([`commits-and-changelogs.md`](commits-and-changelogs.md)).
 - **`delete_branch_on_merge`** auto-removes the branch after merge. The back-merge PR's head is a branch of its own, never `main`, so this can never reach `main`.
-- Left as they are: `develop` as the default branch; `allow_auto_merge` false, since auto-merge would be offered on every PR and a feature PR's merge needs the user's ask ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)); `allow_update_branch` false; no ruleset of the repo's own for a branch (the organisation's apply, [Who may change what](#who-may-change-what)); and `required_linear_history` false on both trunks. The squash title and message settings become inert.
+- Left as they are: `develop` as the default branch; `allow_auto_merge` false, since auto-merge would be offered on every PR, one whose merge still needs a person's word included ([`ai-collaboration.md`](ai-collaboration.md#shared-state-writes-need-explicit-authorization)); `allow_update_branch` false; no ruleset of the repo's own for a branch (the organisation's apply, [Who may change what](#who-may-change-what)); and `required_linear_history` false on both trunks. The squash title and message settings become inert.
 - `develop → main` is done from the CLI during a release (`git merge --no-ff develop` on `main`, not the PR button) for the reasons in [`releases.md`](releases.md#branch-roles--why-bumptag-on-main). That needs `main` to accept direct pushes; don't add a PR-required ruleset to `main` without rethinking this.
-- **`main`'s branch protection blocks force pushes and deletions, nothing more.** No required checks, reviews, or restrictions there: the release flow pushes to it directly (and so does the `changelog` job of a repo not yet changed over), the release gate covers the promotion, and who may change it is the organisation's ruleset ([above](#who-may-change-what)). The two blocks bind admins as well, which is the point: `main` is the release ledger and is never rewritten. `develop`'s rule already blocks both. Apply it with the call below; `required_linear_history` must stay `false` (the promotion is a merge commit), and adding a required check to `main` later would block the release push (see the previous point).
+- **`main`'s branch protection blocks force pushes and deletions, nothing more.** No required checks, reviews, or restrictions there: the release flow pushes to it directly (and so does a `changelog` job, where a release workflow still has one), the release gate covers the promotion, and who may change it is the organisation's ruleset ([above](#who-may-change-what)). The two blocks bind admins as well, which is the point: `main` is the release ledger and is never rewritten. `develop`'s rule already blocks both. Apply it with the call below; `required_linear_history` must stay `false` (the promotion is a merge commit), and adding a required check to `main` later would block the release push (see the previous point).
 
 ```bash
 gh api --method PUT repos/<owner>/<repo>/branches/main/protection --input - <<'EOF'
@@ -128,13 +132,15 @@ Every repo's release workflow is `.github/workflows/release.yml`, whatever the r
 | Part | Job | What it carries |
 |---|---|---|
 | `head.yml` | none | the workflow name, the `v*` tag trigger, `permissions: contents: read` |
-| `gate.yml` | `gate` | the four checks: the tag equals the version in the repo's version file and that version carries no dev marker, a `CHANGELOG.md`, where the tag holds one, has the tag's section, the tagged commit is reachable from `origin/main`, the version is strictly greater than the previous tag |
+| `gate.yml` | `gate` | the four checks: the tag equals the version in the repo's version file and that version carries no dev marker, a `CHANGELOG.md`, where the release publishes from it, is there and has the tag's section, the tagged commit is reachable from `origin/main`, the version is strictly greater than the previous tag |
 | `docker.yml` | `docker` | the multi-arch image on GHCR |
 | `pypi.yml` | `pypi` | the PyPI publish |
 | `npm.yml` | `npm` | the npm publish, with the optional scoped alias |
 | `installers.yml` | `installers` | the macOS / Windows / Linux installer build |
 | `changelog.yml` | `release` | the GitHub Release, its notes the tag's section of `CHANGELOG.md` |
 | `documents.yml` | `release` | the GitHub Release with GitHub's generated notes |
+
+No release part restores or saves an Actions cache, because a run at a tag can restore a cache that a run on `develop` wrote.
 
 The assembly is a concatenation: `head.yml`, `gate.yml`, the part of each target in the order `docker`, `pypi`, `npm`, `installers`, and then `changelog.yml`; for the documents target, `documents.yml` after the gate and nothing else. Then, in the `release` job of `changelog.yml`, replace `TARGET_JOBS` in `needs:` with the target jobs, and delete the "Download all built installers" step unless the repo has the installers target. Add the SPDX header the repo's REUSE layout asks for. An image-only service, for instance:
 
@@ -190,7 +196,7 @@ TestPyPI belongs to the PyPI target. A repo that publishes to PyPI and has dev b
 Two guards keep versioning honest (see [`releases.md`](releases.md#version-rules)):
 
 - **Feature PRs into `develop` must not change the version.** `version-guard.yml` fails the PR if the project's own version differs from the base's (`[project].version` in `pyproject.toml`, the top-level `version` in `package.json`, `[package].version` or `[workspace.package].version` in `Cargo.toml`, `VERSION.txt` whole; [above](#version-guardyml-version-sot-unchanged-every-repo)): bumps belong at release, on `main`, not in feature work. The release's back-merge PR is the one PR that does change it, bringing the version released on `main` and, in a code repo, the open-cycle commit after it, and the same required check examines it in its back-merge mode ([above](#version-guardyml-version-sot-unchanged-every-repo)): it admits those and nothing else.
-- **The release gate requires the changelog's section.** Where the tag holds a `CHANGELOG.md`, a tag without a section there fails before anything publishes ([`releases.md`](releases.md#what-the-release-workflow-does)).
+- **The release gate requires the changelog's section.** Where the release takes its notes from `CHANGELOG.md`, a tag without the file, or without its section there, fails before anything publishes ([`releases.md`](releases.md#what-the-release-workflow-does)).
 - **The release gate enforces a monotonic increase.** On top of the existing gate checks (tag == SoT version, tag reachable from `origin/main`), it rejects a tag whose version is not strictly greater than the previous tag, catching a forgotten or backwards bump before anything publishes. Implemented as the last step of the gate part, which every repo's release workflow carries on `develop`, and on `main` since its first release from the parts.
 - **The release gate refuses a dev version.** The first gate step fails a tag whose version still carries a `.devN` or `-devN` marker. Like the monotonic check, it is in the gate part, and so in every release workflow the parts assembled. The promotion brings `develop`'s placeholder onto `main`, so a tag cut before `git bump release` would otherwise publish a dev version to every target, `latest` among the image's tags.
 
@@ -200,7 +206,7 @@ Some repos run `pip-licenses` to block copyleft transitive dependencies (GPL/AGP
 
 ## Environments and secrets
 
-A workflow on any branch can read an organisation or repository secret, whereas a secret kept in an environment limited to `v*` tags is read only by a run at such a tag, which only an owner can make ([Who may change what](#who-may-change-what)). The owner sets the environments once in each repo, under Settings → Environments, each with its deployment branches and tags, and before the first run that names them, since GitHub creates a missing one with no limit:
+A workflow on any branch can read an organisation or repository secret, whereas a secret kept in an environment limited to `v*` tags is read only by a run at such a tag, which only an owner can make ([Who may change what](#who-may-change-what)). The environment keeps the keys from a branch's workflow, not from code that has been promoted: whatever the build runs at the tag runs with them, so what changed in it is read before the promotion ([`releases.md`](releases.md#cutting-a-release)). The owner sets the environments once in each repo, under Settings → Environments, each with its deployment branches and tags, and before the first run that names them, since GitHub creates a missing one with no limit. Each `v*` rule is entered with ref type Tag, since a rule of type Branch would admit a branch of that name:
 
 | Environment | Where the repo | Limited to | Holds |
 |---|---|---|---|
@@ -209,7 +215,7 @@ A workflow on any branch can read an organisation or repository secret, whereas 
 | `npm` | publishes to npm | tags `v*` | nothing: trusted publishing |
 | `testpypi` | publishes dev builds to TestPyPI | branch `develop` | nothing: trusted publishing |
 
-The signing secrets are kept in `release` and in no organisation or repository secret. The `installers` part names the environment, as does a job a repo writes itself that signs. `ANTHROPIC_API_KEY`, an organisation secret, is used only by the `changelog` job of a repo not yet changed over, where a missing key gives a placeholder paragraph and the release still ships.
+The signing secrets are kept in `release` and in no organisation or repository secret; the organisation's copies are removed once every repository that signs has changed over, not before. The `installers` part names the environment, as does a job a repo writes itself that signs. `ANTHROPIC_API_KEY`, an organisation secret, is used only by the `changelog` job of a repo not yet changed over, where a missing key gives a placeholder paragraph and the release still ships.
 
 ## Org-owned trusted publishers
 

@@ -6,7 +6,7 @@ This repo follows the [ParkviewLab handbook](https://github.com/ParkviewLab/hand
 **If present, read `docs/northstar.md` before working.** It states the project's intent and is authoritative.
 
 ## Shared-state writes need explicit authorization
-- **Merging a feature PR into `develop` is the user's call.** A broad directive ("fix all that", "finish it") authorizes work on the branch, not the merge. The changelog pull request of a release is merged under that release's ask; nothing else is inferred from it.
+- **Merging into `develop`: the account decides.** An agent under the agents' own account merges a pull request once its required checks have passed. One under a person's account needs that person's word: a broad directive ("fix all that", "finish it") authorizes work on the branch, not the merge, though a release ask covers that release's changelog pull request.
 - **`main`, `live` and release tags are an organisation owner's alone.** An agent does not change `main` or `live` and makes no tag: the promotion, bump, tag, push and `git back-merge` of a release are the owner's to run.
 - **Cutting a release, force-pushing, or pushing to a protected branch each need an explicit, per-action go-ahead**: never inferred from a descriptive label (e.g. "→ v0.1.1").
 

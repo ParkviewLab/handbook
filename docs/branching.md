@@ -52,7 +52,7 @@ uv sync                       # each worktree gets its own deps (or: npm ci)
 
 # …work, committing as you go and pushing after each commit (see ai-collaboration.md)…
 
-# open a PR into develop. The USER merges it (see "Who merges").
+# open a PR into develop; who merges it is under "Who merges".
 # Then sync the trunk worktree and clean up — see "After the merge" below.
 ```
 
@@ -78,8 +78,8 @@ A branch's own commits are in the history too, on the second-parent side of its 
 
 The repo is configured merge-commit only (squash and rebase merges are disabled), so a PR's merge button can only make a merge commit; there's no wrong option to pick. Set new repos up the same way; see [`ci.md`](ci.md#repo-merge-settings).
 
-- **Feature PR → `develop`:** opened by anyone (including AI devs); a person merges it, or an AI dev's account that was asked to (the merge button, or `gh pr merge <n> --merge`), once the required checks are green; branch protection keeps the button disabled until they pass (see [`ci.md`](ci.md#required-checks-before-merge)). Merged branches auto-delete. A broad directive ("fix all that", "finish it") authorises the *work*, not the merge.
-- **The changelog PR → `develop`:** the release's first step ([`releases.md`](releases.md#cutting-a-release)), merged under the release's ask once its checks are green.
+- **Feature PR → `develop`:** opened by anyone (including AI devs) and merged once the required checks are green (the merge button, or `gh pr merge <n> --merge`); branch protection keeps the button disabled until they pass (see [`ci.md`](ci.md#required-checks-before-merge)). An AI dev under the agents' own account merges it by itself, with no ask. A person may merge any. An AI dev under a person's account needs that person's word, and a broad directive ("fix all that", "finish it") authorises the *work*, not the merge. Merged branches auto-delete.
+- **The changelog PR → `develop`:** the release's first step ([`releases.md`](releases.md#cutting-a-release)), merged as a feature PR is; for an AI dev under a person's account the release's ask covers it.
 - **The back-merge PR → `develop`:** merged by the releaser, under that release's authorisation, because it is the release's last step and not a feature PR. `git back-merge` opens it, waits for `develop`'s required checks on its head, and merges it with `gh pr merge <n> --merge --match-head-commit <sha>`, never with `--admin`, so the commit that lands is the one the checks examined; where `develop` moves meanwhile and the repo requires branches to be up to date, it rebuilds the branch instead of merging a head that has fallen behind. The version guard's back-merge mode is what reviews it: it admits the released state of `main` and, in a code repo, the open-cycle bump, and nothing else (see [`ci.md`](ci.md#version-guardyml-version-sot-unchanged-every-repo) and [`releases.md`](releases.md#the-releases-last-step-the-back-merge-pull-request)).
 - **`develop → main`:** done from the CLI as part of a release, not a reviewed PR, by an organisation owner, who alone changes `main` and makes a release tag ([`ci.md`](ci.md#who-may-change-what)). See [`ai-collaboration.md`](ai-collaboration.md) and [`releases.md`](releases.md).
 
