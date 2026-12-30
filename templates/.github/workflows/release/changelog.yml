@@ -4,30 +4,45 @@
   # releases.md). Runs AFTER the target jobs so the Release page points at
   # artifacts that already exist. It writes nothing to the repository:
   # `contents: write` is for the Release. Idempotent: a re-run, or a Release
-  # already made by hand, finds it and exits 0.
+  # already made by hand, finds it published and does nothing more; a draft, left
+  # by an interrupted upload, fails the job.
   release:
     needs: [gate, TARGET_JOBS]
     runs-on: ubuntu-latest
     permissions:
       contents: write   # scoped here: only this job creates the Release
     steps:
+      - name: Check for an existing Release
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          if DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$DRAFT" != false ]; then
+              echo "::error::release $TAG is a draft, left by an interrupted upload: delete the draft and re-run this job"
+              exit 1
+            fi
+            echo "release $TAG already exists: nothing to do"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v6   # the tag, with CHANGELOG.md as released
+        if: steps.existing.outputs.published != 'true'
 
       # Installers target only: omit this step where the release builds none.
       - name: Download all built installers
+        if: steps.existing.outputs.published != 'true'
         uses: actions/download-artifact@v7
         with:
           path: artifacts
 
       - name: Create GitHub Release
+        if: steps.existing.outputs.published != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG already exists: nothing to do"
-            exit 0
-          fi
           # the tag's section: its heading, down to the next "## " heading
           awk -v head="## [$TAG]" '/^## / { found = index($0, head) == 1 } found' CHANGELOG.md > release-body.md
           if [ ! -s release-body.md ]; then

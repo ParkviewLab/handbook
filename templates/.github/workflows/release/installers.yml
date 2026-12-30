@@ -20,7 +20,8 @@
       - uses: actions/setup-node@v5
         with:
           node-version: 24.x
-          cache: npm
+          # No Actions cache: a run at a tag can restore one that a run on develop wrote.
+          package-manager-cache: false
       - run: npm ci
       # electron 43 ships no install script, so `npm ci` does not extract its prebuilt.
       # dist/ is otherwise filled lazily on first require, which `npm run legal` never
