@@ -4,8 +4,12 @@
   # that creates the Release have succeeded. The token is the release App's, limited
   # to the site's repository (the handbook's releases.md, "The signal to the web
   # site"). Only in a repository whose releases the site lists.
+  # The App is installed on the site's repository as well as on this one.
   site:
     needs: release
+    # The release is out by now, so a failed signal neither fails the run nor
+    # holds up the back-merge; the site's nightly build brings its list up to date.
+    continue-on-error: true
     runs-on: ubuntu-latest
     environment: release
     steps:
