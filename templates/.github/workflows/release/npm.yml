@@ -1,10 +1,11 @@
 
   # npm one-time setup: the package's first version must be published manually,
-  # then configure the trusted publisher (this repo + release.yml) at npmjs.com.
-  # Requires npm >= 11.5.1 for OIDC.
+  # then configure the trusted publisher (this repo + release.yml + environment
+  # npm) at npmjs.com. Requires npm >= 11.5.1 for OIDC.
   npm:
     needs: gate
     runs-on: ubuntu-latest
+    environment: npm   # npm's trusted publisher for the package must name it
     permissions:
       contents: read
       id-token: write       # npm trusted publishing (OIDC) + provenance

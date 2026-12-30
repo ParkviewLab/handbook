@@ -33,6 +33,22 @@
             exit 1
           fi
 
+      # The release job takes its notes from the tag's section of CHANGELOG.md, so
+      # a missing section stops the release here, before anything is published. A
+      # repository that keeps no changelog (the documents target) has no such file.
+      - name: Verify CHANGELOG.md holds the tag's section
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          if [ ! -f CHANGELOG.md ]; then
+            echo "no CHANGELOG.md at $TAG: nothing to check"
+            exit 0
+          fi
+          if ! awk -v head="## [$TAG]" 'index($0, head) == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md holds no section for $TAG"
+            echo "the section is written on develop before the release (the handbook's releases.md)"
+            exit 1
+          fi
+
       - name: Verify tag is reachable from origin/main
         run: |
           git fetch --no-tags origin main
