@@ -25,7 +25,7 @@ This is the decision the rest follows from. The workflow triggers on a `v*` tag 
 
 Because `main` advances only at a release ([`branching.md`](branching.md)), what the site says is what the newest release ships. That is the point: a visitor reading the documentation site is reading the documentation for the version they can download.
 
-The deploy fires on the release's tag, which `tag-on-merge.yml` makes after the owner's merge of the release pull request, so the published site is built from the released tree, `CHANGELOG.md` included. In a repo not yet switched, it fires on the pushed tag, and the changelog commit CI makes afterwards deploys nothing ([`releases.md`](releases.md#until-a-repository-has-switched)).
+The deploy fires on the release's tag, which `tag-on-merge.yml` makes after the owner's merge of the release pull request, so the published site is built from the released tree, `CHANGELOG.md` included. In a repo not yet switched, it still fires on a push to `main`, and `github-pages` admits only `main`: both stay as they are until the repository's switch brings the new `pages-docs.yml` ([`releases.md`](releases.md#until-a-repository-has-switched)).
 
 The cost is explicit, and worth stating before adopting it:
 
