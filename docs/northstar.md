@@ -23,7 +23,7 @@ ParkviewLab engineering serves five complementary intents: facets of one purpose
 
 ### 1. One shape across many repos
 
-The shape is concrete. Every repo is cloned the same way, a contained layout with a bare clone and one worktree per trunk; every repo has the same two trunks, `main` released and `develop` integrating, and the same prefixed ephemeral branches; every pull request is merged with a merge commit that carries its Conventional Commit title and number, which is what the changelog is generated from; every release is cut by a tag; every README, licence header, and pointer file has the same place and the same form; and every repo wears the one brand. None of this is what a repo *does*. It is how a repo is laid out, tooled, licensed, and released, and it is the same whether the repo is a Python service, a desktop application, or this handbook. Every release starts with a tag, then a gate checks the version, and then it ends in a published product.
+The shape is concrete. Every repo is cloned the same way, a contained layout with a bare clone and one worktree per trunk; every repo has the same two trunks, `main` released and `develop` integrating, and the same prefixed ephemeral branches; every pull request is merged with a merge commit that carries its Conventional Commit title and number, which is what the changelog is generated from; every release is cut by the owner's merge of a release pull request, which GitHub then tags; every README, licence header, and pointer file has the same place and the same form; and every repo wears the one brand. None of this is what a repo *does*. It is how a repo is laid out, tooled, licensed, and released, and it is the same whether the repo is a Python service, a desktop application, or this handbook. Every release starts with the owner's merge of a release pull request, then GitHub makes the tag and a gate checks the version, and then it ends in a published product.
 
 The payoff is recognition. A developer who has worked in one ParkviewLab repo can open any other and know where the version lives, how to cut a branch, and what a release takes, before reading a line of its code. The family coheres without coupling: repos share a shape, not a build, and a change to one never breaks another. When a repo must deviate, the deviation is written down where the next reader will find it, so the shape stays legible even where it bends.
 
@@ -43,7 +43,7 @@ This is why the norms are written and not merely known. A rule that lives in a h
 
 Any process with defined steps is a process an agent can be taught: creating a branch, committing, opening a pull request, bumping the version, cutting a release, regenerating a changelog. The teaching is written down, as handbook pages, as skills, as `dev-tools` helpers, so the process runs the same way every time, in every repo, whoever or whatever runs it. Consistency is the point; a process that is automated is a process that is no longer improvised.
 
-The rule of placement is that anything that applies to more than one repo lives here, in the handbook, so that it is taught once. And the automation has an edge it does not cross: the mechanical steps are automated, and the irreversible ones, merging to a shared trunk, tagging, releasing, keep an explicit human hand (axiom 4).
+The rule of placement is that anything that applies to more than one repo lives here, in the handbook, so that it is taught once. And the automation has an edge it does not cross: the mechanical steps are automated, and the irreversible one, releasing, keeps an explicit human hand: the owner's merge into `main` (axiom 4).
 
 ### 5. Use experience to improve the conventions
 
@@ -55,7 +55,7 @@ A released change reaches the repos it would improve from the shared sources by 
 
 Each intent makes another possible. One shape (1) is only worth having if each repo in the family is complete in itself (2); a family of half-described repos would share a layout and nothing else. Legibility (3) follows from both: a reader, of either kind, understands a repo quickly because it looks like the others and describes itself. And automation (4) is possible only because the processes are written down (3): an agent can run a release exactly because the release flow is a page and a helper, not a memory.
 
-Intents 1 and 2 meet at one point: N repos means N copies of the conventions to keep honest. The resolution is *shared* sources (this handbook and `dev-tools`) so the convention has one home even when it lives in many repos. The org's Library, an Obsidian vault of Markdown files kept the same on every workstation, is a third shared source, holding the org's registers and what belongs to no repo; a convention never lives there. Intent 4 stops where axiom 4 begins: the mechanical steps are automated, and merging, tagging, and releasing keep an explicit human hand, asked for per action rather than inferred.
+Intents 1 and 2 meet at one point: N repos means N copies of the conventions to keep honest. The resolution is *shared* sources (this handbook and `dev-tools`) so the convention has one home even when it lives in many repos. The org's Library, an Obsidian vault of Markdown files kept the same on every workstation, is a third shared source, holding the org's registers and what belongs to no repo; a convention never lives there. Intent 4 stops where axiom 4 begins: the mechanical steps are automated, and releasing keeps an explicit human hand, the owner's merge into `main`, never inferred.
 
 Intent 5 rests on intents 3, 1 and 4: a better way can be carried back only because the old way is written down (intent 3) in a shared source (axiom 1), and it reaches the repos it would improve because they share a shape (intent 1) and the automation carries it (intent 4). In turn it keeps the shape worth sharing, since one shape (1) that is revised whenever a repo proves a better one does not harden into a rule that the family works around.
 
@@ -69,7 +69,7 @@ The same axioms support all five intents, from different angles.
 
 3. **Write it down.** If a practice matters, if a concept should be explained, it's in the handbook, or in a repo's `docs` directory, like `northstar.md` or `in-flight_ideas.md`, not just in a head or a chat log. An idea found whilst working elsewhere, or one that belongs to no repo yet, goes to Discovered Tangents in the org's Library as an inbox, and reaches that repo's `in-flight_ideas.md` by pull request when the repo is next worked; the Library is never the only home of anything a repo's reader needs. Read `docs/documentation.md` in this repo for further explanation.
 
-4. **Automate the mechanical; gate the irreversible.** Changelogs and releases are scripted and verified by a CI gate, *and* merging to a shared trunk, tagging, and releasing still require an explicit human hand.
+4. **Automate the mechanical; gate the irreversible.** Changelogs and releases are scripted and verified by a CI gate, *and* a release still requires an explicit human hand: the owner's merge of the release pull request into `main`, from which the tag and the publication follow.
 
 ## Guiding questions
 
