@@ -21,7 +21,7 @@ Start with [`docs/northstar.md`](docs/northstar.md) (or the designed [`docs/nort
 | [branching-why.md](docs/branching-why.md) | Why the branching and merge model is what it is: the measurement, the alternatives set aside, and the dated rulings |
 | [commits-and-changelogs.md](docs/commits-and-changelogs.md) | Conventional Commits, dev-tools' `generate-changelog` and the list it builds from merged pull requests, the LLM-Highlights changelog |
 | [commits-and-changelogs-why.md](docs/commits-and-changelogs-why.md) | Why the changelog is generated as it is: the measurement, the alternatives set aside, and the dated rulings |
-| [releases.md](docs/releases.md) | What a release publishes, version single-source-of-truth, `git bump`/`git release`, the gate, the back-merge pull request |
+| [releases.md](docs/releases.md) | The release pull request and the reviewer, what a release publishes, version single-source-of-truth, the gate, the back-merge |
 | [releases-why.md](docs/releases-why.md) | Why a release carries the jobs it does: the ruling, the alternatives set aside, and the dated decisions |
 | [python-tooling.md](docs/python-tooling.md) | uv + ruff + ty + hatchling, the `pyproject.toml` shape |
 | [node-tooling.md](docs/node-tooling.md) | npm + TypeScript + ESLint + Vitest, the `package.json` shape |
@@ -37,7 +37,7 @@ Start with [`docs/northstar.md`](docs/northstar.md) (or the designed [`docs/nort
 | [documentation.md](docs/documentation.md) | `docs/` convention, northstar structure, README shape, dual-track HTML |
 | [md-to-html.md](docs/md-to-html.md) | How to author (not convert) designed HTML from Markdown |
 | [brand.md](docs/brand.md) | Palette, fonts, logos, voice |
-| [ci.md](docs/ci.md) | The workflows, the release parts and how a release is assembled from them, org secrets, action pinning, `dev-tools` |
+| [ci.md](docs/ci.md) | The workflows, the release parts and how a release is assembled from them, who may change what, environments and secrets, action pinning, `dev-tools` |
 | [ai-collaboration.md](docs/ai-collaboration.md) | The behavioural contract for AI devs |
 | [ai-collaboration-why.md](docs/ai-collaboration-why.md) | Why a rule of the contract is as it is: the case that prompted it and the dated rulings |
 | [agents-and-dispatch.md](docs/agents-and-dispatch.md) | The agent definitions (thirteen, each with its model and effort), the dispatch rule (models and effort by the level of the work, planning, verification), user-level installation |
@@ -70,7 +70,7 @@ Start with [`docs/northstar.md`](docs/northstar.md) (or the designed [`docs/nort
 
 ## Contributing
 
-This handbook is developed through the flow it prescribes. Work happens on a prefixed working branch (`doc-<topic>` for most changes) in an ephemeral worktree off `develop`, pushed when it is created and after each commit. A working branch is a proposal: it becomes a pull request into `develop`, titled with the Conventional Commit prefix, and a person reviews and merges it with a merge commit titled with that title and the pull request's number. Releases are cut from `main` with the CLI flow in [releases.md](docs/releases.md); `main` is the released handbook, and what every repo's pointer files reference. A change of intent amends [docs/northstar.md](docs/northstar.md) in the same pull request ([documentation.md](docs/documentation.md), "The northstar leads"). See [branching.md](docs/branching.md) and [ai-collaboration.md](docs/ai-collaboration.md).
+This handbook is developed through the flow it prescribes. Work happens on a prefixed working branch (`doc-<topic>` for most changes) in an ephemeral worktree off `develop`, pushed when it is created and after each commit. A working branch is a proposal: it becomes a pull request into `develop`, titled with the Conventional Commit prefix, which the working agent merges once the checks pass ([branching.md](docs/branching.md#who-merges)), with a merge commit titled with that title and the pull request's number. A release is a pull request from a release branch into `main`, which the owner merges ([releases.md](docs/releases.md#cutting-a-release)); `main` is the released handbook, and what every repo's pointer files reference. A change of intent amends [docs/northstar.md](docs/northstar.md) in the same pull request ([documentation.md](docs/documentation.md), "The northstar leads"). See [branching.md](docs/branching.md) and [ai-collaboration.md](docs/ai-collaboration.md).
 
 ## License
 

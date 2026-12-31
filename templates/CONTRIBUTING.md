@@ -7,8 +7,8 @@ This repo follows the ParkviewLab conventions. The essentials:
 ## Branch & PR flow
 
 - Branch off `develop` into an ephemeral worktree named with a prefix: `feature-`, `bug-`/`fix-`, `doc-`, `test-`, `ops-`, `ci-`, `build-`, `release-` (hyphen, not slash). See the handbook's `branching.md`.
-- Open a PR into `develop`. The repo is merge-commit only, so the merge button can only make a merge commit; merging is the maintainer's action.
-- Releases are cut from `main` via the CLI (`git merge --no-ff develop`, then bump + tag), not a PR, and end with the back-merge pull request from `back-merge-<tag>`, which `git back-merge` opens, checks and merges. See the handbook's `releases.md`.
+- Open a PR into `develop`. The repo is merge-commit only, so the merge button can only make a merge commit; who merges it is in the handbook's `branching.md`, "Who merges".
+- A release is a pull request from a `release-vX.Y.Z` branch into `main`, which sets the version and writes its section of `CHANGELOG.md`. The reviewer marks it, the owner merges it, GitHub makes the tag and publishes, and `git back-merge` brings `main` back into `develop`. See the handbook's `releases.md`.
 
 ## Commit / PR-title convention (this is what the changelog reads)
 
@@ -47,8 +47,8 @@ A PR can't be merged until the required checks pass on a branch up to date with 
 
 ## Versioning
 
-The version lives in `pyproject.toml` only; never hard-code it elsewhere, and never type it on a `git tag` line: use `git bump` / `git release` from [`dev-tools`](https://github.com/ParkviewLab/dev-tools). See `releases.md`.
+The version lives in `pyproject.toml` only; never hard-code it elsewhere, and make no tag by hand: bump it with `git bump` from [`dev-tools`](https://github.com/ParkviewLab/dev-tools), on the release branch. See `releases.md`.
 
 ## AI contributors
 
-If the repo has a `docs/northstar.md`, read it first; and follow the behavioural contract in the handbook's `ai-collaboration.md` (notably: merging a feature pull request is the user's action, and tagging and releasing need an explicit, per-release go-ahead). The northstar leads: a change that alters intent amends it in the same PR, and an unintended disagreement between it and the code is a defect in the code.
+If the repo has a `docs/northstar.md`, read it first; and follow the behavioural contract in the handbook's `ai-collaboration.md` (notably: an agent under a person's account merges only on that person's word, only the owner changes `main`, and a release needs an explicit, per-release go-ahead). The northstar leads: a change that alters intent amends it in the same PR, and an unintended disagreement between it and the code is a defect in the code.

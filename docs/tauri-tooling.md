@@ -35,4 +35,4 @@ Where the app needs a Python library (phonorheos: Kokoro and PyTorch), the app s
 ## CI and release
 
 - **CI:** `test.yml` runs `cargo test` and `clippy` on `macos-15` and `ubuntu-24.04`, and the helper's ruff, ty and pytest; with `reuse.yml` and `version-guard.yml`, these are `develop`'s required checks.
-- **Release:** `release.yml` has the usual gate and `changelog` jobs ([`ci.md`](ci.md#releaseyml-on-v-tag-push)) with two building jobs, `installers-macos` (certificate imported into a temporary keychain, `scripts/build-app`, `scripts/notarize`) and `installers-linux`.
+- **Release:** `release.yml` has the usual gate and `release` jobs ([`ci.md`](ci.md#releaseyml-on-v-tag-push)) with two building jobs, `installers-macos` (in `environment: release`, where the signing secrets are, [`ci.md`](ci.md#environments-and-secrets); certificate imported into a temporary keychain, `scripts/build-app`, `scripts/notarize`) and `installers-linux`.
