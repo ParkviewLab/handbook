@@ -138,7 +138,7 @@ jobs:
         if: steps.mode.outputs.mode == 'back-merge'
         with:
           repository: ParkviewLab/dev-tools
-          ref: d774e44c5fb289277481d28592456879cf8d01ed # v1.5.1
+          ref: 1f831d8e73c4a13e8d9e59ec3bcdfb8c64d5ddab # v1.6.0
           path: dev-tools
       - name: The back-merge brings the release and nothing else
         if: steps.mode.outputs.mode == 'back-merge'
