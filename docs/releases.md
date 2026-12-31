@@ -24,7 +24,7 @@ What holds it in place:
 
 - Only the owner can change `main`.
 - Only the reviewer can give the mark.
-- Only GitHub's release step can make a tag, and its key is usable from `main` alone.
+- Only GitHub's release step can make a tag, and its key is usable only from `main` and from a release tag.
 - A web site is published the same way, with `live` in the part of `main`, and without version, changelog or tag.
 
 The rulesets and keys behind the second list are in [`ci.md`](ci.md#who-may-change-what), a web site's publishing in [`website.md`](website.md). A documents repository keeps no changelog and signs nothing, so its release branch carries the version alone. A repository that has not yet switched is released the old way ([until then](#until-a-repository-has-switched)). The alternatives set aside, the evidence and the dated decisions are in [`releases-why.md`](releases-why.md) and [`branching-why.md`](branching-why.md).
