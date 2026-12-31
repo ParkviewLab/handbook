@@ -13,10 +13,10 @@ The reasoning behind these rules, with the alternatives set aside and the dated 
 
 The organisation's rulesets:
 
-| Ruleset | Refs | Rules | Bypass | In force (2026-12-30) |
+| Ruleset | Refs | Rules | Bypass | In force (2026-12-31) |
 |---|---|---|---|---|
-| `main: owner only` | branch `main` | restrict updates, restrict deletions, block force pushes | the organisation's administrators, "Exempt" | made and proved in one trial repository; widened to a repository when it switches |
-| the reviewer's mark | branch `main` | require the status check `reviewer/verdict`, with the App `parkviewlab-reviewer` as its expected source | the organisation's administrators, "Always" | likewise, and in force once the reviewer is in service |
+| `main: owner only` | branch `main` | restrict updates, restrict deletions, block force pushes | the organisation's administrators, "Exempt" | on `dev-tools` and the handbook; widened to each other repository when it switches |
+| the reviewer's mark | branch `main` | require the status check `reviewer/verdict`, with the App `parkviewlab-reviewer` as its expected source | the organisation's administrators, "Always" | made and proved in one trial repository; in force once the reviewer is in service |
 | `release tags: owner only` | every tag name | restrict creations, updates and deletions, block force pushes | the organisation's administrators, and the App `parkviewlab-release` | on every repository of the organisation |
 | `published branches: owner only` | branch `live` | restrict creations, updates and deletions, block force pushes | the organisation's administrators, "Exempt" | on every repository of the organisation |
 
