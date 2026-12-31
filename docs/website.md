@@ -66,7 +66,7 @@ gh api -X POST repos/ParkviewLab/<repo>/pages -f build_type=workflow
 gh api -X PUT  repos/ParkviewLab/<repo>/pages -f build_type=workflow
 ```
 
-The deploy workflow ([`templates/.github/workflows/pages-deploy.yml`](../templates/.github/workflows/pages-deploy.yml)) triggers on push to `live` (publish), on the `repository_dispatch` of type `release-published` that a release sends ([`releases.md`](releases.md#the-signal-to-the-web-site); the design: one repository signalling another has not yet been tried), on a nightly `schedule` (so generated pages pick up changes without a site edit), and on `workflow_dispatch` (manual). GitHub runs a `repository_dispatch` or a `schedule` from the default branch's copy of the workflow, which is why `live` is the default branch (decided 2026-12-30). It checks out `live` with full history (`fetch-depth: 0`, needed for the git dates), runs the build + stamp steps, assembles the site files, then `actions/upload-pages-artifact` → `actions/deploy-pages`. Keep the `CNAME` file in the published artifact so the custom domain holds.
+The deploy workflow ([`templates/.github/workflows/pages-deploy.yml`](../templates/.github/workflows/pages-deploy.yml)) triggers on push to `live` (publish), on the `repository_dispatch` of type `release-published` that a release sends ([`releases.md`](releases.md#the-signal-to-the-web-site); a release has sent it and GitHub accepted it, but `parkviewlab.ai`'s own workflow does not yet answer it), on a nightly `schedule` (so generated pages pick up changes without a site edit), and on `workflow_dispatch` (manual). GitHub runs a `repository_dispatch` or a `schedule` from the default branch's copy of the workflow, which is why `live` is the default branch (decided 2026-12-30). It checks out `live` with full history (`fetch-depth: 0`, needed for the git dates), runs the build + stamp steps, assembles the site files, then `actions/upload-pages-artifact` → `actions/deploy-pages`. Keep the `CNAME` file in the published artifact so the custom domain holds.
 
 Generated pages and stamped dates are build output, not source: `.gitignore` them.
 
@@ -152,7 +152,7 @@ A site that lists the org's projects (parkviewlab.ai's `releases/` page) keeps a
 - New public org repos (minus a "not a product" denylist: the handbook, dev-tools, the websites themselves, internal tools) appear automatically in the summary table (name + current version + registry: low-risk facts pulled from PyPI/npm).
 - Rich descriptive cards render only for curated entries: each sourced from the project's registry (PyPI/npm) or, for a desktop/installer product with no registry package, from its GitHub Releases (version + per-OS download links; conception-space is the reference).
 
-So a newly-released project shows up with its version on the build its release signals (the design, not yet tried between two repositories), or on the next nightly one, and a human upgrades it to a full card when ready. Fully-automatic listing is a trap: it would publish the handbook and tooling repos as if they were shippable products.
+So a newly-released project shows up with its version on the build its release signals (the design; the site does not yet answer the signal), or on the next nightly one, and a human upgrades it to a full card when ready. Fully-automatic listing is a trap: it would publish the handbook and tooling repos as if they were shippable products.
 
 ## Starting a website repo
 

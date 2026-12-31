@@ -146,3 +146,7 @@ Set aside:
 | 2026-12-30 | What locks `main` | One organisation ruleset, the owner "Exempt"; a list per repository and a bypass "Always" set aside |
 | 2026-12-30 | How the web site learns of a release | Each release signals it; `live` becomes the sites' default branch |
 | 2026-12-30 | How a web site's pages are published | By pull request, read by the reviewer, merged by the owner |
+| 2026-12-31 | The northstar's human hand | Approved by the owner: the owner's merge of the release pull request into `main` |
+| 2026-12-31 | Where the release key is usable | Approved by the owner: only from `main` and from a release tag, the environment admitting both |
+| 2026-12-31 | What the reviewer's favourable mark covers | Approved by the owner: the reviewer gives it only when every other check on the pull request has passed |
+| 2026-12-31 | The lock on `live` | Approved by the owner: the organisation's rule `published branches: owner only`, with the organisation's administrators "Exempt", in place of a list in each site's branch protection, since the mode "Exempt", proved on `main`, gives the owner a plain merge button from one rule |
