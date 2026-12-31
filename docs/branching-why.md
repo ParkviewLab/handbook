@@ -195,6 +195,12 @@ That pull request could not merge. The guard's ordinary mode failed any pull req
 
 A repository's copy of the guard takes the change at its next alignment with the handbook; until then the repair there cannot merge, as before.
 
+## 2026-12-29: who may change `main`, and who may merge
+
+Only the owner changes `main` or `live`; agents, under an account of their own, merge into `develop` once the checks pass, without being asked, as the owner decided. An agent under a person's account holds that person's rights, and merges on their word.
+
+The release then reaches `main` by a pull request from a release branch, which the owner merges. That changes the earlier rule that the promotion is a push from the command line: its reasons (no required check for a promotion pull request to wait for, and a second wait at every release) gave way to the reviewer's mark, which needs a pull request to stand on. The back-merge passes to the working agent with the rest of the release. The grounds and the alternatives set aside are in [`releases-why.md`](releases-why.md#2026-12-29-a-release-is-a-pull-request-and-the-owners-merge-approves-it).
+
 ## Decision record
 
 | Date | Decision | Ruling |
@@ -230,3 +236,5 @@ A repository's copy of the guard takes the change at its next alignment with the
 | 2026-09-27 | When administrators are bound on `develop` | At once, in every repository whose `develop` is protected, and in a new repository as soon as its `develop` is protected, after an agent's direct push landed without the required checks; `pvl-dotview`'s `develop` protected and bound; an unswitched repository's direct pushes then need `enforce_admins` switched off and on again; waiting for the first back-merge pull request set aside |
 | 2026-09-28 | The repair where `develop`'s version cannot be read, after a hotfix | An ordinary pull request into `develop` that fixes the file, then `git back-merge` again; the exception not used |
 | 2026-09-29 | The guard and that repair | The ordinary mode passes a pull request that makes an unreadable base version readable, whether the base's file cannot be parsed or holds no static version; restoring the exception set aside |
+| 2026-12-29 | Who may change `main` and `live`, and who may merge | The owner alone changes them; agents under their own account merge into `develop` once the checks pass |
+| 2026-12-29 | How `main` is reached | By a release pull request the owner merges, in place of a promotion pushed from the command line |

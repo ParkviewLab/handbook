@@ -2,11 +2,14 @@
   # Installers for macOS, Windows and Linux, each built on its own system. The
   # part's contract is its artifacts: every leg uploads `installers-<os>`, and the
   # job that creates the GitHub Release attaches them to it. The steps below are
-  # electron-builder's; another build may replace them, keeping that contract. The
-  # macOS build is signed and notarized when the
-  # Apple secrets are present, else unsigned.
+  # electron-builder's; another build may replace them, keeping that contract.
+  # The macOS build is signed and notarized with the Apple secrets of the GitHub
+  # environment `release`, which the repository's owner limits to the branch `main`
+  # and the tags `v*`; they are kept there and in no organisation or repository secret. Without the
+  # environment, or without its secrets, the macOS leg does not sign.
   installers:
     needs: gate
+    environment: release
     strategy:
       fail-fast: false
       matrix:
@@ -17,7 +20,8 @@
       - uses: actions/setup-node@v5
         with:
           node-version: 24.x
-          cache: npm
+          # No Actions cache: a run at a tag can restore one that a run on develop wrote.
+          package-manager-cache: false
       - run: npm ci
       # electron 43 ships no install script, so `npm ci` does not extract its prebuilt.
       # dist/ is otherwise filled lazily on first require, which `npm run legal` never

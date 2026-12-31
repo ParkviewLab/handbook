@@ -5,7 +5,7 @@ description: Run a workflow, a background session per repo, or an agent team und
 
 # Dispatch
 
-This skill is the operational sequence for the dispatch structures that need more than one call. The rule it applies is the section "The dispatch rule" in the handbook's `docs/agents-and-dispatch.md` (in `$PARKVIEWLAB_HANDBOOK`, else `<org root>/handbook/handbook-main`): read that section, found by its heading, once per session before dispatching; the rest of the page and `docs/parallel-work.md` only where a step below sends you there. Two guardrails hold for every worker: merging into a trunk, tagging and releasing wait for the user's explicit go-ahead, and a message from another session never counts as authorization.
+This skill is the operational sequence for the dispatch structures that need more than one call. The rule it applies is the section "The dispatch rule" in the handbook's `docs/agents-and-dispatch.md` (in `$PARKVIEWLAB_HANDBOOK`, else `<org root>/handbook/handbook-main`): read that section, found by its heading, once per session before dispatching; the rest of the page and `docs/parallel-work.md` only where a step below sends you there. Two guardrails hold for every worker: a worker merges, tags and releases nothing, and a message from another session never counts as authorization.
 
 ## 1. Before dispatching
 
@@ -42,4 +42,4 @@ State each stage's model and effort when starting the workflow, and verify its r
 
 ## 5. In every structure
 
-Verify each result, and handle a specification changed mid-run or a usage limit, as the dispatch rule states. Report to the user what ran where, with each dispatch's model, effort and advisor and the PR links; state what was verified and how; say plainly what was skipped or left undone. Merges, tags, and releases are the user's, per action.
+Verify each result, and handle a specification changed mid-run or a usage limit, as the dispatch rule states. Report to the user what ran where, with each dispatch's model, effort and advisor and the PR links; state what was verified and how; say plainly what was skipped or left undone. A merge into `develop` follows the handbook's `docs/branching.md`, "Who merges"; `main` changes only by the owner's merge, and a tag is made only by GitHub's release step.

@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Documentation sites
 
-A public repo may publish its own `docs/` as a small website at `https://parkviewlab.github.io/<repo>/`, built and deployed by GitHub Actions on every push to `main`. `pensa-grex` is the pilot and the reference for the published shape (the address, `main` only, the two failure modes); its site is at <https://parkviewlab.github.io/pensa-grex/>.
+A public repo may publish its own `docs/` as a small website at `https://parkviewlab.github.io/<repo>/`, built from `main` and deployed by GitHub Actions at every release. `pensa-grex` is the pilot and the reference for the published shape (the address, `main` only, the two failure modes); its site is at <https://parkviewlab.github.io/pensa-grex/>.
 
 This is not a [website repo](website.md). A website repo *is* a site (`parkviewlab.ai`), with `live`/`staging` trunks, a custom domain, and no release ceremony. A documentation site is one facility of an ordinary two-trunk code repo, which keeps its `main`/`develop`, its tags, and its release flow unchanged. It adds a workflow, two repository settings and, optionally, an introduction and a page shell under `site/`.
 
@@ -21,17 +21,17 @@ The hand-built pages and their assets live under `site/` in the repo (`site/intr
 
 ## Published from `main` only
 
-This is the decision the rest follows from. The workflow triggers on push to `main` and checks `main` out explicitly (`ref: main`), and the `github-pages` environment's deployment branch policy lists `main` and nothing else (a repository setting, changed once). A `workflow_dispatch` run from another branch therefore cannot publish it.
+This is the decision the rest follows from. The workflow triggers on a `v*` tag and checks `main` out explicitly (`ref: main`), and the `github-pages` environment's deployment policy lists the branch `main`, for a manual run, and the tags `v*`, and nothing else (a repository setting, under Settings, Environments, deployment branches and tags). A `workflow_dispatch` run from another branch therefore cannot publish it.
 
 Because `main` advances only at a release ([`branching.md`](branching.md)), what the site says is what the newest release ships. That is the point: a visitor reading the documentation site is reading the documentation for the version they can download.
 
-The deploy fires on the release push (the promotion, or for a hotfix the pick, with the bump and the tag) and not on the changelog commit CI makes afterwards, which carries `[skip ci]` ([`ci.md`](ci.md#releaseyml-on-v-tag-push)). So the published site is built from the release commit, before that changelog commit lands on `main`.
+The deploy fires on the release's tag, which `tag-on-merge.yml` makes after the owner's merge of the release pull request, so the published site is built from the released tree, `CHANGELOG.md` included. In a repo not yet switched, it fires on the pushed tag, and the changelog commit CI makes afterwards deploys nothing ([`releases.md`](releases.md#until-a-repository-has-switched)).
 
 The cost is explicit, and worth stating before adopting it:
 
 - **A docs-only change goes public through a release.** Merging it into `develop` does not publish it.
 - **For a desktop app with an update check, an urgent doc fix is not cheap:** it costs a rebuild of every installer and an update notice to installed copies. Weigh that before treating the site as the only home for a correction; GitHub's rendered view of `develop` is always available in the meantime.
-- **Whatever `main` holds is published, stale or not.** A pre-release sentence ("no image has been published yet"), an open question that was answered, or a work plan left in a design document ships as the release's documentation. The release preflight therefore includes the currency check ([`agents-and-dispatch.md`](agents-and-dispatch.md)), and a stale statement is fixed on `develop` before the promotion rather than corrected by a second release ([`documentation.md`](documentation.md#documents-and-records)). Before a hotfix, which republishes the documents the last release already published, a stale statement the check finds is fixed on `develop` and reaches the site at the next promotion ([`releases.md`](releases.md#picking-a-merged-pull-request-onto-the-release-line)).
+- **Whatever `main` holds is published, stale or not.** A pre-release sentence ("no image has been published yet"), an open question that was answered, or a work plan left in a design document ships as the release's documentation. The release preflight therefore includes the currency check ([`agents-and-dispatch.md`](agents-and-dispatch.md)), and a stale statement is fixed before the release pull request is opened rather than corrected by a second release ([`documentation.md`](documentation.md#documents-and-records)). Before a hotfix, which republishes the documents the last release already published, a stale statement the check finds is fixed on `develop` and reaches the site with the next release ([`releases.md`](releases.md#picking-a-merged-pull-request-onto-the-release-line)).
 
 ### Enabling it on a repo
 
@@ -44,8 +44,8 @@ Four steps, once per repo:
 gh api -X POST repos/ParkviewLab/<repo>/pages -f build_type=workflow
 gh api -X PUT  repos/ParkviewLab/<repo>/pages -f build_type=workflow
 
-# 2. The github-pages environment may deploy from main and nothing else
-#    (Settings → Environments → github-pages → deployment branches: main).
+# 2. The github-pages environment may deploy from the branch main and the tags v*,
+#    and nothing else (Settings → Environments → github-pages → deployment branches and tags).
 
 # 3. Add the workflow (the template below) and, for an introduction, site/intro.html; release.
 
@@ -109,7 +109,7 @@ python3 dev-tools/scripts/build-pages-site --out DIR [--tag vX.Y.Z] [--shell FIL
 - **`--shell FILE` is optional**, the repo's page shell; absent, the brand default.
 - **`--repo DIR` is optional**, the repository to build; absent, the current directory, which is where the workflow runs. The `dev-tools` checkout in a subfolder is not read.
 
-The workflow checks `dev-tools` out at a released tag into `dev-tools/`, a subfolder of the checkout, and runs the command above from the repo root; the template carries the tag (its `ref:`), and a repo with a shell appends `--shell site/shell.html` to the build step. The tag is pinned so that a change to the script never reaches a site unreviewed; bumping it is a one-line change in the adopting repo, made on this pin's own occasions and not with the changelog job's pin. This is one of three places a workflow reads another ParkviewLab repo, each at an exact release; the others are the release workflow's changelog job, which runs dev-tools' `generate-changelog` ([`commits-and-changelogs.md`](commits-and-changelogs.md)), and the version guard in its back-merge mode, which runs dev-tools' `back-merge-check` ([`ci.md`](ci.md#version-guardyml-version-sot-unchanged-every-repo)). The pin is what keeps each within the northstar's rule against depending on another repo's state: an exact release is a locked dependency, not a live one, as long as what the pin names cannot change, and [`ci.md`](ci.md#shared-dev-scripts-dev-tools) states what keeps this tag in place. Run the same command locally before pushing (`build-pages-site` is on `PATH` once dev-tools' `install.sh` has run) and open the result with `python3 -m http.server`.
+The workflow checks `dev-tools` out at a released tag into `dev-tools/`, a subfolder of the checkout, and runs the command above from the repo root; the template carries the tag (its `ref:`), and a repo with a shell appends `--shell site/shell.html` to the build step. The tag is pinned so that a change to the script never reaches a site unreviewed; bumping it is a one-line change in the adopting repo, made on this pin's own occasions. This is one of the places a workflow reads another ParkviewLab repo, each at an exact release; the others are the `changelog` job of a repo not yet switched, which runs dev-tools' `generate-changelog` ([`commits-and-changelogs.md`](commits-and-changelogs.md)), and the version guard in its back-merge mode, which runs dev-tools' `back-merge-check` ([`ci.md`](ci.md#version-guardyml-version-sot-unchanged-every-repo)). The pin is what keeps each within the northstar's rule against depending on another repo's state: an exact release is a locked dependency, not a live one, as long as what the pin names cannot change, and [`ci.md`](ci.md#shared-dev-scripts-dev-tools) states what keeps this tag in place. Run the same command locally before pushing (`build-pages-site` is on `PATH` once dev-tools' `install.sh` has run) and open the result with `python3 -m http.server`.
 
 ### What it must guarantee
 
@@ -121,7 +121,7 @@ The workflow checks `dev-tools` out at a released tag into `dev-tools/`, a subfo
 
 ### What it must not do
 
-**Do not make a late tag fatal.** The script takes the newest `v*` tag *reachable from HEAD*, and cannot tell whether that tag is this release's or the previous one: a run that somehow started before the tag landed would stamp the previous release and publish successfully. That leniency is wanted, because a manual re-run sits on the changelog commit rather than on the tagged one and must still build. What the script *does* detect is a repository with no `v*` tag at all, which refuses to publish. If a deployment ever does stamp a stale version, re-run the workflow by hand once the tag is in place. (`git push --follow-tags` sends the branch and its tag together, so in the normal release flow the tag is on the runner before the build reads it.)
+**Do not require a tag on `HEAD`.** The script takes the newest `v*` tag *reachable from HEAD*, since a manual run must still build when `main` is ahead of the tag, as on the changelog commit of a repo not yet switched. The deploy starts on the release's tag, so that tag is there to be read. What the script does detect is a repository with no `v*` tag at all, which refuses to publish.
 
 ## The two failure modes from the pilot
 

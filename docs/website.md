@@ -32,23 +32,16 @@ It is a deliberately lighter profile than that of a repo which publishes a packa
 
 Website repos name their two trunks for what they *are*, not the generic `main`/`develop`:
 
-- **`live`**: production. This is what GitHub Pages serves; a push here publishes to the internet. The name is the warning.
-- **`staging`**: integration. The GitHub default branch; work targets it.
+- **`live`**: production, and the GitHub default branch. This is what GitHub Pages serves; a change here publishes to the internet. The name is the warning.
+- **`staging`**: integration. Work targets it, so a pull request names it.
 
 > Website repos are the one place we diverge from the org-wide `main`/`develop` names. The deploy semantics are clearer this way, and the divergence is contained to this profile (its workflow templates trigger on `live`/`staging`, and `sync-agent-files.sh` knows the `*-staging`/`*-live` worktree names).
 
 **Every change reaches `staging` by a pull request** from a prefixed working branch (`feature-`/`doc-`/…), as in a code repo ([`branching.md`](branching.md)); nothing is pushed to `staging` directly, a typo's fix included ([CI](#ci)).
 
-**Publishing is one step: promote `staging` → `live`.** That promotion *is* the "release", and it triggers the deploy:
+**Publishing is a pull request into `live`.** A branch cut from `staging` is pushed, a pull request from it into `live` is opened, the reviewer reads it, and the owner merges it; the merge triggers the deploy. Only the owner changes `live` ([`ci.md`](ci.md#who-may-change-what)). The head is a branch of its own, never `staging` itself, which delete-branch-on-merge would remove.
 
-```bash
-# in the <repo>-live worktree, when staging is reviewed and ready:
-git pull --ff-only
-git merge --ff-only staging
-git push                     # push to live → fires the deploy workflow
-```
-
-No tag, no bump, no back-merge. To roll back, revert the change by a pull request into `staging` (GitHub's Revert button on the merged pull request, or `git revert -m 1 <merge>` on a working branch), and promote as above once it has merged: `live` refuses a push that moves it backwards, and a revert made on `live` itself would leave `live` holding a commit `staging` lacks, so the next fast-forward promotion would fail.
+No version, no changelog, no tag, no back-merge. To roll back, revert the change by a pull request into `staging` (GitHub's Revert button on the merged pull request, or `git revert -m 1 <merge>` on a working branch), and publish as above once it has merged.
 
 ### On-disk layout
 
@@ -58,8 +51,8 @@ The usual contained worktrees ([`repo-layout.md`](repo-layout.md)), named for th
 ParkviewLab/
 └── <repo>/
     ├── <repo>.git/          ← bare clone (run `git config --unset core.bare`)
-    ├── <repo>-live/         ← production worktree (Pages serves this branch)
-    └── <repo>-staging/      ← integration worktree (GitHub default branch)
+    ├── <repo>-live/         ← production worktree (Pages serves this branch; GitHub default)
+    └── <repo>-staging/      ← integration worktree
 ```
 
 ## Deploy: GitHub Pages via Actions
@@ -73,7 +66,7 @@ gh api -X POST repos/ParkviewLab/<repo>/pages -f build_type=workflow
 gh api -X PUT  repos/ParkviewLab/<repo>/pages -f build_type=workflow
 ```
 
-The deploy workflow ([`templates/.github/workflows/pages-deploy.yml`](../templates/.github/workflows/pages-deploy.yml)) triggers on push to `live` (publish), a nightly `schedule` (so generated pages pick up changes, e.g. new project releases, without a site edit), and `workflow_dispatch` (manual). It checks out `live` with full history (`fetch-depth: 0`, needed for the git dates), runs the build + stamp steps, assembles the site files, then `actions/upload-pages-artifact` → `actions/deploy-pages`. Keep the `CNAME` file in the published artifact so the custom domain holds.
+The deploy workflow ([`templates/.github/workflows/pages-deploy.yml`](../templates/.github/workflows/pages-deploy.yml)) triggers on push to `live` (publish), on the `repository_dispatch` of type `release-published` that a release sends ([`releases.md`](releases.md#the-signal-to-the-web-site); a release has sent it and GitHub accepted it, but `parkviewlab.ai`'s own workflow does not yet answer it), on a nightly `schedule` (so generated pages pick up changes without a site edit), and on `workflow_dispatch` (manual). GitHub runs a `repository_dispatch` or a `schedule` from the default branch's copy of the workflow, which is why `live` is the default branch (decided 2026-12-30). It checks out `live` with full history (`fetch-depth: 0`, needed for the git dates), runs the build + stamp steps, assembles the site files, then `actions/upload-pages-artifact` → `actions/deploy-pages`. Keep the `CNAME` file in the published artifact so the custom domain holds.
 
 Generated pages and stamped dates are build output, not source: `.gitignore` them.
 
@@ -124,7 +117,7 @@ echo | openssl s_client -connect www.<domain>:443 -servername www.<domain> 2>/de
 
 Only `reuse` ([`ci.md`](ci.md)): REUSE/SPDX compliance, the one check that applies to any repo. Use the website variant ([`templates/.github/workflows/reuse-website.yml`](../templates/.github/workflows/reuse-website.yml)), identical to `reuse.yml` but triggering on `[live, staging]`. No `test.yml`, `version-guard.yml`, `license-check.yml`, or `release.yml`.
 
-**Branch protection:** `staging` requires the `reuse` check on an up-to-date branch, and binds administrators as `develop` does ([`ci.md`](ci.md#required-checks-before-merge)); `live` is protected against force pushes and deletion and nothing more, so the one-step promote stays a push. The merge settings are a code repo's ([`ci.md`](ci.md#repo-merge-settings)).
+**Branch protection:** `staging` requires the `reuse` check on an up-to-date branch, and binds administrators as `develop` does ([`ci.md`](ci.md#required-checks-before-merge)); `live`'s branch protection blocks force pushes and deletion, and only the owner changes it. The merge settings are a code repo's ([`ci.md`](ci.md#repo-merge-settings)).
 
 ## Licensing
 
@@ -150,7 +143,7 @@ Use the brand directly in pages ([`brand.md`](brand.md)):
 
 ## Local preview: review before publishing
 
-A website repo ships a stdlib preview script (`scripts/preview.sh`) that runs the same build + stamp steps the deploy runs, then serves on `localhost` (e.g. `python3 -m http.server`). This is the review gate: a human opens the local site, confirms it, *then* promotes `staging` → `live` to publish. No change reaches the internet unreviewed.
+A website repo ships a stdlib preview script (`scripts/preview.sh`) that runs the same build + stamp steps the deploy runs, then serves on `localhost` (e.g. `python3 -m http.server`). This is the review gate: a person opens the local site and confirms it before the publishing pull request is opened. No change reaches the internet unreviewed.
 
 ## Org hub / releases page (optional)
 
@@ -159,8 +152,8 @@ A site that lists the org's projects (parkviewlab.ai's `releases/` page) keeps a
 - New public org repos (minus a "not a product" denylist: the handbook, dev-tools, the websites themselves, internal tools) appear automatically in the summary table (name + current version + registry: low-risk facts pulled from PyPI/npm).
 - Rich descriptive cards render only for curated entries: each sourced from the project's registry (PyPI/npm) or, for a desktop/installer product with no registry package, from its GitHub Releases (version + per-OS download links; conception-space is the reference).
 
-So a newly-released project shows up on the next nightly build with its version, and a human upgrades it to a full card when ready. Fully-automatic listing is a trap: it would publish the handbook and tooling repos as if they were shippable products.
+So a newly-released project shows up with its version on the build its release signals (the design; the site does not yet answer the signal), or on the next nightly one, and a human upgrades it to a full card when ready. Fully-automatic listing is a trap: it would publish the handbook and tooling repos as if they were shippable products.
 
 ## Starting a website repo
 
-Follow the "If it's a website" path in [`new-repo-checklist.md`](new-repo-checklist.md): contained worktrees named `live`/`staging`; default branch `staging`; Pages → Actions; REUSE (`LicenseRef-AllRightsReserved` + the font's license); `reuse-website.yml` + `pages-deploy.yml`; `AGENTS.md`/`CLAUDE.md`; the page footers + stamp step + the preview script. Skip the entire Python/packaging/release section.
+Follow the "If it's a website" path in [`new-repo-checklist.md`](new-repo-checklist.md): contained worktrees named `live`/`staging`; default branch `live`; Pages → Actions; REUSE (`LicenseRef-AllRightsReserved` + the font's license); `reuse-website.yml` + `pages-deploy.yml`; `AGENTS.md`/`CLAUDE.md`; the page footers + stamp step + the preview script. Skip the entire Python/packaging/release section.

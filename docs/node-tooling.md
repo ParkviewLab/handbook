@@ -51,15 +51,15 @@ Source: jonobones's `package.json`.
   const pkg = createRequire(import.meta.url)('../package.json') as { version: string };
   export const VERSION = pkg.version;
   ```
-  Bump/release with the SoT-aware `git bump` / `git release`; see [`releases.md`](releases.md).
+  Bump with the SoT-aware `git bump`; see [`releases.md`](releases.md).
 - **`"type": "module"`**, `engines.node = ">=24"`, `src/` → `dist/` (`tsc`), `bin/` for CLIs.
 - **License + `author`** per [`licensing.md`](licensing.md). SPDX headers go on `.ts` / `.mjs` / `.js` with `//` comments; JSON files (`package.json`, `tsconfig.json`, the lockfile) can't take comments: cover them in `REUSE.toml`.
 
 ## CI & release
 
 - **CI:** [`test-node.yml`](../templates/.github/workflows/test-node.yml): a `node-version` matrix runs `npm ci` · `npm run typecheck` · `npm run lint` · `npm test`. `reuse.yml` + `version-guard.yml` apply unchanged (the version guard already understands `package.json`). Repos may add tiers: jonobones adds `interop` / `docker` / `e2e` (see [`testing.md`](testing.md)).
-- **Release:** `release.yml`, assembled from the parts of the repo's publish targets and not from the stack (see [`ci.md`](ci.md#releaseyml-on-v-tag-push)). A package on npm takes the `npm` part: npm trusted publishing (OIDC), with an optional second scoped-alias name (`@org/<pkg>`, as jonobones does with `jonobones` + `@parkviewlab/jonobones`; the step is commented out in the part). An image takes the `docker` part. The gate (tag == `package.json` version, reachable from `main`, strictly greater than the previous tag) and the `changelog` job are the same parts every release carries.
-- The changelog automation is language-agnostic: the `changelog` job runs dev-tools' shared `generate-changelog` at a pinned release, which reads `package.json` as well as `pyproject.toml` and `Cargo.toml`, and nothing is copied into the repo (see [`commits-and-changelogs.md`](commits-and-changelogs.md)).
+- **Release:** `release.yml`, assembled from the parts of the repo's publish targets and not from the stack (see [`ci.md`](ci.md#releaseyml-on-v-tag-push)). A package on npm takes the `npm` part: npm trusted publishing (OIDC, in `environment: npm`, which the publisher must name), with an optional second scoped-alias name (`@org/<pkg>`, as jonobones does with `jonobones` + `@parkviewlab/jonobones`; the step is commented out in the part). An image takes the `docker` part. The gate (tag == `package.json` version, reachable from `main`, strictly greater than the previous tag) and the `release` job are the same parts every release carries.
+- The changelog is language-agnostic: it is written on the release branch with dev-tools' shared `generate-changelog`, and nothing is copied into the repo (see [`commits-and-changelogs.md`](commits-and-changelogs.md)).
 
 ## Everyday commands
 
@@ -71,4 +71,4 @@ npm test               # vitest run
 npm run build          # tsc -p tsconfig.build.json
 ```
 
-The `version`/release commands (`git bump`, `git release`) are in [`releases.md`](releases.md).
+The version and release commands (`git bump`) are in [`releases.md`](releases.md).

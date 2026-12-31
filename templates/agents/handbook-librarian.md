@@ -36,5 +36,5 @@ Return a brief of at most about forty lines:
 1. Handbook version and the docs consulted.
 2. The rules that apply, each cited as `docs/<file>.md`, section name.
 3. The exact commands or file shapes the task needs, verbatim from the docs.
-4. Anything that needs the user's explicit go-ahead (merging into a trunk, tagging, releasing, force-pushing), stated plainly.
+4. Anything that needs the user's explicit go-ahead (merging into `develop` under a person's account, releasing, force-pushing) or the owner's hand (merging into `main` or `live`, deleting a tag), stated plainly.
 5. Open questions: where the docs are silent, ambiguous, or in conflict, say so. Never fill a gap with a guess.

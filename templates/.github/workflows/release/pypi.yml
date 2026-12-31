@@ -11,6 +11,9 @@
 
       - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
+        with:
+          # No Actions cache: a run at a tag can restore one that a run on develop wrote.
+          enable-cache: false
 
       - name: Build wheel + sdist
         run: uv build
