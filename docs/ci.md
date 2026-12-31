@@ -30,7 +30,7 @@ A repository owned by a personal account is not reached by an organisation's rul
 
 Releases are immutable in every repository of the organisation: once a release is published, its assets and its tag are locked, so a mistake in one is put right by the next version; its title and notes stay editable. Releases published before 2026-12-29 are not covered.
 
-What Write can still publish without a tag: a workflow on any branch can push a container image to the repository's GHCR package under any image tag, so a server names each image by version and digest. A registry reached by trusted publishing is kept by the publisher instead: every one, on PyPI, TestPyPI and npm, a scoped alias's included, names its environment.
+What Write can still publish without a tag: a workflow on any branch can push a container image to the repository's GHCR package under any image tag, so a server names each image by version and digest. A registry reached by trusted publishing is kept by the publisher instead, where its publisher names an environment limited as [Environments and secrets](#environments-and-secrets) gives it. Not every repository is there yet: until it has switched, a repository's `pypi` environment may admit any branch and its `npm` job may name no environment ([`releases.md`](releases.md#until-a-repository-has-switched)).
 
 ## Required checks before merge
 
