@@ -122,3 +122,36 @@ jobs:
             gh release view "$TAG" >/dev/null 2>&1 && { echo "release $TAG appeared concurrently"; exit 0; }
             exit 1
           fi
+
+  # Tell the organisation's web site that a release is out, so that it rebuilds its
+  # list. The last job: it runs only after the gate, every target job and the job
+  # that creates the Release have succeeded. The token is the release App's, limited
+  # to the site's repository (the handbook's releases.md, "The signal to the web
+  # site"). Only in a repository whose releases the site lists.
+  # The App is installed on the site's repository as well as on this one.
+  site:
+    needs: release
+    # The release is out by now, so a failed signal neither fails the run nor
+    # holds up the back-merge; the site's nightly build brings its list up to date.
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Mint the release App's token for the site's repository
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: ParkviewLab
+          repositories: parkviewlab.ai
+          permission-contents: write
+
+      - name: Signal the site
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh api -X POST repos/ParkviewLab/parkviewlab.ai/dispatches \
+            -f event_type=release-published \
+            -f "client_payload[repository]=$GITHUB_REPOSITORY" \
+            -f "client_payload[tag]=$GITHUB_REF_NAME"
