@@ -134,7 +134,7 @@ The repository's checks run on the release pull request as on any other, and wit
 
 Every new commit on the branch needs the checks and a new mark. After three unfavourable reports the matter goes to the owner.
 
-The organisation's ruleset on `main` requires `reviewer/verdict` from that App ([`ci.md`](ci.md#who-may-change-what)), so the merge button is blocked until the mark is favourable; the owner can override it by a tick box, deliberately. That ruleset comes into force when the reviewer is in service. No rule on `main` requires the other checks: the working agent sees them green before it hands the pull request on.
+The organisation's ruleset on `main` requires `reviewer/verdict` from that App ([`ci.md`](ci.md#who-may-change-what)), so the merge button is blocked until the mark is favourable; the owner can override it by a tick box, deliberately. That ruleset comes into force when the reviewer is in service. No rule on `main` requires the other checks: the working agent sees them green before it hands the pull request on. The reviewer gives a favourable mark only when every other check on the pull request has passed, so that one mark stands for all of them.
 
 ### The tag after the merge
 
